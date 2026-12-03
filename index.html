@@ -1097,7 +1097,7 @@ function bulkForm() {
     '<div style="text-align:center;margin-top:8px"><button class="link" data-act="cancelbulk">Done</button></div></section>';
 }
 function saveDiag(action, payload, key) {
-  return api(action, payload).then(function (r) { S.adminDiag = { cats: r.cats, tests: r.tests }; if (key) S[key] = null; rerender(true); reloadConfig(); return r; })
+  return api(action, payload).then(function (r) { S.adminDiag = { cats: r.cats, tests: r.tests }; if (key) { S[key] = null; rerender(true); } else { var y = window.scrollY; drawDiag(); window.scrollTo(0, y); } reloadConfig(); return r; })
     .catch(function (er) { var E = key && S[key]; if (E) { E.busy = false; E.err = er.message; rerender(true); } else adminErr(er); });
 }
 
