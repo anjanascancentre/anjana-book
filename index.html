@@ -629,6 +629,7 @@ function applyDeepLink() {
 }
 function route() {
   var r = curRoute(); if (r === 'health') applyDeepLink(); else S.focus = '';
+  if (r !== 'admin') flushConfig();
   if ((r === 'patient' || r === 'visit') && !S.token) { S.next = r; r = 'login'; }
   if (r === 'visit' && !(curPkg() && curPatient())) r = curPkg() ? 'patient' : 'health';
   if (r === 'patient' && !curPkg()) r = 'health';
@@ -1030,7 +1031,7 @@ function locationForm() {
 }
 function saveLocation(E) {
   return api('adminSaveLocation', { id: E.id, name: E.name.trim(), address: E.address.trim(), phone: E.phone.trim(), opens: E.opens, closes: E.closes, capacity: E.capacity, clinic: !!E.clinic, home: !!E.home, homeOpens: E.homeOpens, homeCloses: E.homeCloses, active: !!E.active })
-    .then(function (r) { S.adminLc = r.locations; S.editLc = null; rerender(true); reloadConfig(); })
+    .then(function (r) { S.adminLc = r.locations; S.editLc = null; rerender(true); reloadConfigSoon(); })
     .catch(function (er) { if (S.editLc) { S.editLc.busy = false; S.editLc.err = er.message; rerender(true); } else adminErr(er); });
 }
 
@@ -1097,7 +1098,7 @@ function bulkForm() {
     '<div style="text-align:center;margin-top:8px"><button class="link" data-act="cancelbulk">Done</button></div></section>';
 }
 function saveDiag(action, payload, key) {
-  return api(action, payload).then(function (r) { S.adminDiag = { cats: r.cats, tests: r.tests }; if (key) { S[key] = null; rerender(true); } else { var y = window.scrollY; drawDiag(); window.scrollTo(0, y); } reloadConfig(); return r; })
+  return api(action, payload).then(function (r) { S.adminDiag = { cats: r.cats, tests: r.tests }; if (key) { S[key] = null; rerender(true); } else { var y = window.scrollY; drawDiag(); window.scrollTo(0, y); } reloadConfigSoon(); return r; })
     .catch(function (er) { var E = key && S[key]; if (E) { E.busy = false; E.err = er.message; rerender(true); } else adminErr(er); });
 }
 
@@ -1136,7 +1137,7 @@ function pkCatForm() {
     '<div style="text-align:center;margin-top:8px"><button class="link" data-act="cancelpkcat">Cancel</button></div></section>';
 }
 function savePkCat(action, payload, closeForm) {
-  return api(action, payload).then(function (r) { S.adminPk = r.packages.map(normPk); S.adminPkCats = r.cats.slice().sort(function (a, b) { return a.order - b.order; }); if (closeForm) S.pkCatEdit = null; rerender(true); reloadConfig(); })
+  return api(action, payload).then(function (r) { S.adminPk = r.packages.map(normPk); S.adminPkCats = r.cats.slice().sort(function (a, b) { return a.order - b.order; }); if (closeForm) S.pkCatEdit = null; rerender(true); reloadConfigSoon(); })
     .catch(function (er) { if (closeForm && S.pkCatEdit) { S.pkCatEdit.busy = false; S.pkCatEdit.err = er.message; rerender(true); } else adminErr(er); });
 }
 function packageForm() {
@@ -1261,8 +1262,11 @@ document.addEventListener('click', function (e) {
     TE.busy = true; TE.err = ''; rerender(true);
     return saveDiag('adminSaveTest', { id: TE.id, name: TE.name.trim(), category: TE.category, type: TE.type.trim(), price: TE.price, active: !!TE.active, addon: !!TE.addon }, 'dEdit');
   }
-  if (a === 'toggleaddon') { var ta = byId(S.adminDiag.tests, id); return saveDiag('adminSaveTest', { id: ta.id, name: ta.name, category: ta.category, type: ta.type, price: ta.price, active: ta.active, addon: ta.addon === false }, null); }
-  if (a === 'togglet') { var tt = byId(S.adminDiag.tests, id); return saveDiag('adminSaveTest', { id: tt.id, name: tt.name, category: tt.category, type: tt.type, price: tt.price, active: !tt.active }, null); }
+  if (a === 'toggleaddon' || a === 'togglet') {
+    var ta = byId(S.adminDiag.tests, id), tp = a === 'togglet' ? { active: !ta.active } : { addon: ta.addon === false };
+    return optimistic(S.adminDiag.tests, id, tp, drawDiag, function () { return api('adminSaveTest', { id: ta.id, name: ta.name, category: ta.category, type: ta.type, price: ta.price, active: tp.active === undefined ? ta.active : tp.active, addon: tp.addon === undefined ? ta.addon !== false : tp.addon }); },
+      function (r) { S.adminDiag = { cats: r.cats, tests: r.tests }; });
+  }
   if (a === 'deltest') {
     if (S.delArm !== id) { S.delArm = id; return drawAdminTests(); }
     S.delArm = ''; return saveDiag('adminDeleteTest', { id: id }, null);
@@ -1273,7 +1277,7 @@ document.addEventListener('click', function (e) {
     var BE = S.dBulk; if (!BE.lines.trim()) { BE.err = 'Please paste at least one line.'; return rerender(true); }
     BE.busy = true; BE.err = ''; BE.msg = ''; rerender(true);
     return api('adminImportTests', { category: BE.category, lines: BE.lines }).then(function (r) {
-      S.adminDiag = { cats: r.cats, tests: r.tests }; BE.busy = false; BE.lines = ''; BE.msg = r.added + ' tests added' + (r.skipped ? ', ' + r.skipped + ' lines skipped (need Name | Price)' : '') + '.'; rerender(true); reloadConfig();
+      S.adminDiag = { cats: r.cats, tests: r.tests }; BE.busy = false; BE.lines = ''; BE.msg = r.added + ' tests added' + (r.skipped ? ', ' + r.skipped + ' lines skipped (need Name | Price)' : '') + '.'; rerender(true); reloadConfigSoon();
     }).catch(function (er) { BE.busy = false; BE.err = er.message; rerender(true); });
   }
   if (a === 'booknow') { S.pkgId = id; S.addons = []; S.err = ''; S.sel.time = ''; S.dq = ''; S.dtype = ''; return go('addons'); }
@@ -1345,7 +1349,7 @@ document.addEventListener('click', function (e) {
   if (a === 'delblk') {
     if (S.delArm !== id) { S.delArm = id; return drawBlocks(); }
     S.delArm = '';
-    return api('adminDeleteBlock', { id: id }).then(function (r) { S.adminBlocks = r.blocks; drawBlocks(); reloadConfig(); }).catch(adminErr);
+    return api('adminDeleteBlock', { id: id }).then(function (r) { S.adminBlocks = r.blocks; drawBlocks(); reloadConfigSoon(); }).catch(adminErr);
   }
   if (a === 'saveblk') {
     var BK = S.blkEdit;
@@ -1354,17 +1358,21 @@ document.addEventListener('click', function (e) {
     if (!BK.whole && (!BK.fromTime || !BK.toTime || BK.fromTime >= BK.toTime)) { BK.err = 'Enter the start and end time (start must be earlier), or block the whole day.'; return rerender(true); }
     BK.busy = true; BK.err = ''; rerender(true);
     return api('adminSaveBlock', { locationId: BK.locationId, visit: BK.visit, from: BK.from, to: BK.to || BK.from, whole: !!BK.whole, fromTime: BK.fromTime, toTime: BK.toTime, reason: BK.reason.trim() }).then(function (r) {
-      S.adminBlocks = r.blocks; S.blkEdit = null; rerender(true); reloadConfig();
+      S.adminBlocks = r.blocks; S.blkEdit = null; rerender(true); reloadConfigSoon();
     }).catch(function (er) { if (S.blkEdit) { S.blkEdit.busy = false; S.blkEdit.err = er.message; rerender(true); } else adminErr(er); });
   }
   if (a === 'newlc') { S.editLc = { id: '', name: '', address: '', phone: '', opens: '06:00', closes: '17:00', capacity: '3', clinic: true, home: false, homeOpens: '06:00', homeCloses: '10:00', active: true, err: '', busy: false }; return rerender(); }
   if (a === 'editlc') { var lq = byId(S.adminLc, id); S.editLc = { id: lq.id, name: lq.name, address: lq.address, phone: lq.phone, opens: lq.opens, closes: lq.closes, capacity: String(lq.capacity), clinic: lq.clinic, home: lq.home, homeOpens: lq.homeOpens || '06:00', homeCloses: lq.homeCloses || '10:00', active: lq.active, err: '', busy: false }; return rerender(); }
   if (a === 'cancellc') { S.editLc = null; return rerender(); }
-  if (a === 'togglelc') { var lt = byId(S.adminLc, id); return saveLocation({ id: lt.id, name: lt.name, address: lt.address, phone: lt.phone, opens: lt.opens, closes: lt.closes, capacity: lt.capacity, clinic: lt.clinic, home: lt.home, active: !lt.active }); }
+  if (a === 'togglelc') {
+    var lt = byId(S.adminLc, id), lnew = !lt.active;
+    return optimistic(S.adminLc, id, { active: lnew }, drawLocations, function () { return api('adminSaveLocation', { id: lt.id, name: lt.name, address: lt.address, phone: lt.phone, opens: lt.opens, closes: lt.closes, capacity: lt.capacity, clinic: lt.clinic, home: lt.home, homeOpens: lt.homeOpens, homeCloses: lt.homeCloses, active: lnew }); },
+      function (r) { S.adminLc = r.locations; });
+  }
   if (a === 'dellc') {
     if (S.delArm !== id) { S.delArm = id; return drawLocations(); }
     S.delArm = '';
-    return api('adminDeleteLocation', { id: id }).then(function (r) { S.adminLc = r.locations; drawLocations(); reloadConfig(); }).catch(adminErr);
+    return api('adminDeleteLocation', { id: id }).then(function (r) { S.adminLc = r.locations; drawLocations(); reloadConfigSoon(); }).catch(adminErr);
   }
   if (a === 'savelc') {
     var LE = S.editLc;
@@ -1379,11 +1387,15 @@ document.addEventListener('click', function (e) {
   if (a === 'newpk') { S.edit = { id: '', name: '', category: S.tab, subtitle: '', oldPrice: '', price: '', member: '', tests: '', fasting: '0', order: '', home: true, premium: false, top: false, active: true, err: '', busy: false }; return rerender(); }
   if (a === 'editpk') { var q = byId(S.adminPk, id); S.edit = { id: q.id, name: q.name, category: q.category, subtitle: q.subtitle, oldPrice: q.oldPrice || '', price: q.price, member: q.member || '', tests: q.tests.join('\n'), fasting: String(q.fasting), order: q.order, home: q.home, premium: q.premium, top: q.top, active: q.active, err: '', busy: false }; return rerender(); }
   if (a === 'cancelpk') { S.edit = null; return rerender(); }
-  if (a === 'togglepk') { var t = byId(S.adminPk, id); return savePackage({ id: t.id, name: t.name, category: t.category, subtitle: t.subtitle, oldPrice: t.oldPrice, price: t.price, member: t.member, tests: t.tests.join('\n'), fasting: t.fasting, order: t.order, home: t.home, premium: t.premium, top: t.top, active: !t.active }, true); }
+  if (a === 'togglepk') {
+    var t = byId(S.adminPk, id), pnew = !t.active;
+    return optimistic(S.adminPk, id, { active: pnew }, drawPackages, function () { return api('adminSavePackage', { id: t.id, name: t.name, category: t.category, subtitle: t.subtitle, oldPrice: t.oldPrice, price: t.price, member: t.member, tests: t.tests.join('\n'), fasting: t.fasting, order: t.order, home: !!t.home, premium: !!t.premium, top: !!t.top, active: pnew }); },
+      function (r) { S.adminPk = r.packages.map(normPk); });
+  }
   if (a === 'delpk') {
     if (S.delArm !== id) { S.delArm = id; return drawPackages(); }
     S.delArm = '';
-    return api('adminDeletePackage', { id: id }).then(function (r) { S.adminPk = r.packages.map(normPk); drawPackages(); reloadConfig(); }).catch(adminErr);
+    return api('adminDeletePackage', { id: id }).then(function (r) { S.adminPk = r.packages.map(normPk); drawPackages(); reloadConfigSoon(); }).catch(adminErr);
   }
   if (a === 'savepk') {
     var E = S.edit;
@@ -1397,10 +1409,23 @@ document.addEventListener('click', function (e) {
 });
 function savePackage(E, quick) {
   return api('adminSavePackage', { id: E.id, name: E.name.trim(), category: E.category, subtitle: E.subtitle, oldPrice: E.oldPrice, price: E.price, member: E.member, tests: E.tests, fasting: E.fasting, order: E.order, home: !!E.home, premium: !!E.premium, top: !!E.top, active: !!E.active })
-    .then(function (r) { S.adminPk = r.packages.map(normPk); S.edit = null; rerender(true); reloadConfig(); })
+    .then(function (r) { S.adminPk = r.packages.map(normPk); S.edit = null; rerender(true); reloadConfigSoon(); })
     .catch(function (er) { if (S.edit) { S.edit.busy = false; S.edit.err = er.message; rerender(true); } else adminErr(er); });
 }
-function reloadConfig() { api('config').then(applyConfig).catch(function () {}); }
+var cfgTimer = 0;
+function reloadConfig() { api('config').then(function (r) { cacheConfig(r); applyConfig(r); if (r.settings) SETTINGS = Object.assign(SETTINGS, r.settings); }).catch(function () {}); }
+var cfgPending = false;
+function reloadConfigSoon() { clearTimeout(cfgTimer); cfgPending = true; cfgTimer = setTimeout(function () { cfgPending = false; reloadConfig(); }, 4000); }
+function flushConfig() { if (cfgPending) { clearTimeout(cfgTimer); cfgPending = false; reloadConfig(); } }
+function cacheConfig(r) { try { store('ad_cfg', JSON.stringify(r)); } catch (e) {} }
+/* Instant admin toggles: change the screen first, save in the background, undo if the save fails. */
+var optPending = 0;
+function optimistic(list, id, patch, redraw, send, apply) {
+  var o = byId(list, id), old = Object.assign({}, o);
+  Object.assign(o, patch); var y = window.scrollY; redraw(); window.scrollTo(0, y); optPending++;
+  send().then(function (r) { optPending--; if (!optPending) { apply(r); var y2 = window.scrollY; redraw(); window.scrollTo(0, y2); } reloadConfigSoon(); })
+    .catch(function (er) { optPending--; Object.assign(o, old); var y3 = window.scrollY; redraw(); window.scrollTo(0, y3); adminErr(er); });
+}
 
 document.addEventListener('change', function (e) {
   var el = e.target, a = el.getAttribute('data-act'), k = el.getAttribute('data-in');
@@ -1456,8 +1481,14 @@ window.addEventListener('hashchange', route);
 (function init() {
   try { S.basket = JSON.parse(load('ad_basket') || '[]') || []; } catch (e) { S.basket = []; }
   try { var ss = JSON.parse(load('ad_session') || 'null'); if (ss && ss.token) { S.token = ss.token; S.role = ss.role; S.admin = !!ss.admin; S.staff = !!ss.staff; S.phone = ss.phone; } } catch (e) {}
+  var cached = null, cachedStr = load('ad_cfg');
+  try { cached = cachedStr ? JSON.parse(cachedStr) : null; } catch (e) { cached = null; }
+  if (cached && cached.ok && !DEMO) { applyConfig(cached); if (cached.settings) SETTINGS = Object.assign(SETTINGS, cached.settings); }
   route();
   api('config').then(function (r) {
+    var fresh = JSON.stringify(r);
+    cacheConfig(r);
+    if (cached && fresh === cachedStr && !DEMO) return;
     applyConfig(r);
     if (r.settings) SETTINGS = Object.assign(SETTINGS, r.settings);
     route();
