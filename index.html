@@ -291,6 +291,25 @@ main.home{height:auto;min-height:0;display:block;overflow:visible;padding:10px 1
 .tot{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:18px;padding:14px 4px;border-top:2px solid var(--line);margin-top:4px}
 .atabs{flex-wrap:wrap}.atab{padding:8px 14px}
 @media (max-width:420px){.logo b{font-size:14px}.hbtn{padding:7px 10px;font-size:13px}.slots{grid-template-columns:repeat(3,1fr)}.nm{font-size:18px}.bn{padding:11px 18px}}
+
+/* v9 month calendar, add-on cart */
+.cal{margin-top:2px}
+.calh{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}
+.calh b{font-size:15px;font-weight:700;color:var(--navy)}
+.calh button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--blue-d);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.calh button:disabled{opacity:.35;cursor:default}
+.calh .ico{width:16px;height:16px}
+.calw,.calg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.calw span{font-size:10.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:4px 0}
+.cd{height:38px;border-radius:8px;border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--navy);padding:0;display:flex;align-items:center;justify-content:center}
+button.cd{cursor:pointer;background:#eef7fd}
+button.cd:hover{background:#d9eefb}
+button.cd.on{background:var(--pink);color:#fff}
+.cd.off{color:#c0c4d6;font-weight:400}
+.cd.hide{visibility:hidden}
+.seldate{margin:12px 0 10px;font-weight:700;font-size:14px;color:var(--navy);padding-top:10px;border-top:1px solid var(--line)}
+.bar-in .btn.line{background:#fff}
+.bar-in .gap{display:flex;gap:10px;flex:1}.bar-in .gap .btn{flex:1}
 </style>
 </head>
 <body>
@@ -308,7 +327,7 @@ var CLINIC_NAME = 'Anjana Scans & Diagnostics';
 var CLINIC_PLACE = 'Madanapalle';
 /* ============================================== */
 
-var SETTINGS = { slotStart: '06:00', slotEnd: '17:00', step: 30, cutoff: '10:30', lead: 60, days: 3 };
+var SETTINGS = { slotStart: '06:00', slotEnd: '17:00', step: 30, cutoff: '10:30', lead: 60, days: 30, gap: 60 };
 var DEMO = !ENDPOINT;
 var LOGO_BAD = false;
 var DEMO_PKCATS = [{ id: 'PC1', name: 'Health Care', order: 1, active: true }, { id: 'PC2', name: 'Health Care Plus', order: 2, active: true }, { id: 'PC3', name: 'Screening Panels', order: 3, active: true }];
@@ -317,11 +336,11 @@ var SCANS = ['Ultrasound', 'Colour Doppler', 'Liver FibroScan', 'Digital X-ray',
 var DEMO_PACKAGES = [{"name": "Anjana Health Classic", "category": "Health Care", "price": 1699, "tests": ["Complete Blood Count (CBC)", "Blood Grouping & Rh Typing (BG)", "Diabetic Profile (RBS)", "Renal Function Test (BU, BUN, SC, eGFR, Serum Uric Acid)", "Serum Electrolytes (Sodium, Potassium, Chloride)", "Lipid Profile (TC, TG, HDL, LDL, VLDL, TC/HDL Ratio)", "Liver Function Test (TB, DB, IB, SGOT, SGPT, ALP, TP, Alb, Glb, A:G, GGT)", "Complete Urine Examination (CUE)"], "id": "P1", "order": 1, "home": true, "fasting": 10, "active": true, "premium": false, "top": true, "oldPrice": 2399, "subtitle": "78 parameters", "member": 1529}, {"name": "Anjana Health Premium", "category": "Health Care", "price": 2999, "tests": ["Complete Blood Count (CBC)", "Erythrocyte Sedimentation Rate (ESR)", "Blood Grouping & Rh Typing (BG)", "Diabetic Profile (FBS, PPBS, HbA1c, eAg)", "Renal Function Test (BU, BUN, SC, eGFR, Serum Uric Acid)", "Serum Electrolytes (Sodium, Potassium, Chloride)", "Lipid Profile (TC, TG, HDL, LDL, VLDL, TC/HDL Ratio)", "Liver Function Test (TB, DB, IB, SGOT, SGPT, ALP, TP, Alb, Glb, A:G, GGT)", "Bone Tests (Calcium, Magnesium, Phosphorus)", "Thyroid Profile (T3, T4, TSH)", "Vitamin-D", "Vitamin-B12", "Complete Urine Examination (CUE)"], "id": "P2", "order": 2, "home": true, "fasting": 10, "active": true, "premium": false, "top": true, "oldPrice": 5699, "subtitle": "90 parameters", "member": 2699}, {"name": "Anjana Health Supreme", "category": "Health Care", "price": 4999, "tests": ["Complete Blood Count (CBC)", "Erythrocyte Sedimentation Rate (ESR)", "Blood Grouping & Rh Typing (BG)", "Diabetic Profile (FBS, PPBS, HbA1c, eAg)", "Renal Function Test (BU, BUN, SC, eGFR, Serum Uric Acid)", "Serum Electrolytes (Sodium, Potassium, Chloride)", "Lipid Profile (TC, TG, HDL, LDL, VLDL, TC/HDL Ratio)", "Liver Function Test (TB, DB, IB, SGOT, SGPT, ALP, TP, Alb, Glb, A:G, GGT)", "Pancreatic Profile (Amylase, Lipase)", "Iron Profile (Serum Iron, Transferrin, TIBC, UIBC)", "Arthritis Profile (CRP, RA Factor, ASLO)", "Bone Tests (Calcium, Magnesium, Phosphorus)", "Vitamin-D", "Vitamin-B12", "Thyroid Profile (T3, T4, TSH)", "Cardiac Markers (APO-A, APO-B, APO-A : APO-B)", "Cancer Markers (CA 125 / PSA)", "Complete Urine Examination (CUE)"], "id": "P3", "order": 3, "home": true, "fasting": 10, "active": true, "premium": true, "top": false, "oldPrice": 8999, "subtitle": "103 parameters", "member": 4499}, {"name": "Anjana Health Infinity", "category": "Health Care", "price": 6999, "tests": ["Complete Blood Count (CBC)", "Erythrocyte Sedimentation Rate (ESR)", "Blood Grouping & Rh Typing (BG)", "Diabetic Profile (FBS, PPBS, HbA1c, eAg)", "Renal Function Test (BU, BUN, SC, eGFR, Serum Uric Acid)", "Serum Electrolytes (Sodium, Potassium, Chloride)", "Lipid Profile (TC, TG, HDL, LDL, VLDL, TC/HDL Ratio)", "Liver Function Test (TB, DB, IB, SGOT, SGPT, ALP, TP, Alb, Glb, A:G, GGT)", "Pancreatic Profile (Amylase, Lipase)", "Iron Profile (Serum Iron, Transferrin, TIBC, UIBC)", "Advanced Iron Profile (Ferritin, Folate)", "Arthritis Profile (CRP, RA Factor, ASLO)", "Bone Tests (Calcium, Magnesium, Phosphorus)", "Vitamin-D", "Vitamin-B12", "Thyroid Profile (T3, T4, TSH)", "Cardiac Markers (APO-A, APO-B, APO-A : APO-B, LDH, CK-MB, HS-CRP)", "Cancer Markers (CA 125 / PSA, CEA, CA 19.9, CA 15.3, AFP)", "Complete Urine Examination (CUE)"], "id": "P4", "order": 4, "home": true, "fasting": 10, "active": true, "premium": true, "top": false, "oldPrice": 13999, "subtitle": "112 parameters", "member": 6299}, {"name": "General Health Checkup", "category": "Health Care Plus", "price": 1999, "tests": ["Complete Blood Count (CBC)", "Blood Grouping & Rh Typing (BG)", "Diabetic Profile (RBS)", "Renal Function Test (BU, BUN, SC, eGFR, Serum Uric Acid)", "Serum Electrolytes (Sodium, Potassium, Chloride)", "Lipid Profile (TC, TG, HDL, LDL, VLDL, TC/HDL Ratio)", "Liver Function Test (TB, DB, IB, SGOT, SGPT, ALP, TP, Alb, Glb, A:G, GGT)", "Complete Urine Examination (CUE)", "Ultrasound Abdomen & Pelvis"], "id": "P5", "order": 5, "home": false, "fasting": 10, "active": true, "premium": false, "top": true, "oldPrice": 2999, "subtitle": "Blood tests with scans", "member": 1799}, {"name": "Advanced Health Checkup", "category": "Health Care Plus", "price": 3999, "tests": ["Complete Blood Count (CBC)", "Erythrocyte Sedimentation Rate (ESR)", "Blood Grouping & Rh Typing (BG)", "Diabetic Profile (FBS, PPBS, HbA1c, eAg)", "Renal Function Test (BU, BUN, SC, eGFR, Serum Uric Acid)", "Serum Electrolytes (Sodium, Potassium, Chloride)", "Lipid Profile (TC, TG, HDL, LDL, VLDL, TC/HDL Ratio)", "Liver Function Test (TB, DB, IB, SGOT, SGPT, ALP, TP, Alb, Glb, A:G, GGT)", "Bone Tests (Calcium, Magnesium, Phosphorus)", "Thyroid Profile (T3, T4, TSH)", "Vitamin-D & B12", "Complete Urine Examination (CUE)", "ECG", "X-ray Chest", "Ultrasound Abdomen & Pelvis"], "id": "P6", "order": 6, "home": false, "fasting": 10, "active": true, "premium": false, "top": true, "oldPrice": 5999, "subtitle": "Blood tests with scans", "member": 3599}, {"name": "Executive Health Checkup for Men", "category": "Health Care Plus", "price": 6999, "tests": ["Complete Blood Count (CBC)", "Erythrocyte Sedimentation Rate (ESR)", "Blood Grouping & Rh Typing (BG)", "Diabetic Profile (FBS, PPBS, HbA1c, eAg)", "Renal Function Test (BU, BUN, SC, eGFR, Serum Uric Acid)", "Serum Electrolytes (Sodium, Potassium, Chloride)", "Lipid Profile (TC, TG, HDL, LDL, VLDL, TC/HDL Ratio)", "Liver Function Test (TB, DB, IB, SGOT, SGPT, ALP, TP, Alb, Glb, A:G, GGT)", "Pancreatic Profile (Amylase, Lipase)", "Iron Profile (Serum Iron, Transferrin, TIBC, UIBC)", "Arthritis Profile (CRP, RA Factor, ASLO)", "Bone Tests (Calcium, Magnesium, Phosphorus)", "Vitamin-D", "Vitamin-B12", "Thyroid Profile (T3, T4, TSH)", "Cardiac Markers (APO-A, APO-B, APO-A : APO-B)", "Cancer Markers (PSA)", "Complete Urine Examination (CUE)", "ECG", "X-ray Chest", "Ultrasound Abdomen & Pelvis", "2D ECHO / TMT"], "id": "P7", "order": 7, "home": false, "fasting": 10, "active": true, "premium": true, "top": false, "oldPrice": 10999, "subtitle": "Blood tests with scans", "member": 6299}, {"name": "Executive Health Checkup for Women", "category": "Health Care Plus", "price": 7999, "tests": ["Complete Blood Count (CBC)", "Erythrocyte Sedimentation Rate (ESR)", "Blood Grouping & Rh Typing (BG)", "Diabetic Profile (FBS, PPBS, HbA1c, eAg)", "Renal Function Test (BU, BUN, SC, eGFR, Serum Uric Acid)", "Serum Electrolytes (Sodium, Potassium, Chloride)", "Lipid Profile (TC, TG, HDL, LDL, VLDL, TC/HDL Ratio)", "Liver Function Test (TB, DB, IB, SGOT, SGPT, ALP, TP, Alb, Glb, A:G, GGT)", "Pancreatic Profile (Amylase, Lipase)", "Iron Profile (Serum Iron, Transferrin, TIBC, UIBC)", "Arthritis Profile (CRP, RA Factor, ASLO)", "Bone Tests (Calcium, Magnesium, Phosphorus)", "Vitamin-D", "Vitamin-B12", "Thyroid Profile (T3, T4, TSH)", "Cardiac Markers (APO-A, APO-B, APO-A : APO-B)", "Cancer Markers (CA 125)", "Complete Urine Examination (CUE)", "ECG", "X-ray Chest", "Ultrasound Abdomen & Pelvis", "Ultrasound Breast", "2D ECHO / TMT"], "id": "P8", "order": 8, "home": false, "fasting": 10, "active": true, "premium": true, "top": false, "oldPrice": 11999, "subtitle": "Blood tests with scans", "member": 7199}, {"name": "Comprehensive Health Checkup for Men", "category": "Health Care Plus", "price": 8999, "tests": ["Complete Blood Count (CBC)", "Erythrocyte Sedimentation Rate (ESR)", "Blood Grouping & Rh Typing (BG)", "Diabetic Profile (FBS, PPBS, HbA1c, eAg)", "Renal Function Test (BU, BUN, SC, eGFR, Serum Uric Acid)", "Serum Electrolytes (Sodium, Potassium, Chloride)", "Lipid Profile (TC, TG, HDL, LDL, VLDL, TC/HDL Ratio)", "Liver Function Test (TB, DB, IB, SGOT, SGPT, ALP, TP, Alb, Glb, A:G, GGT)", "Pancreatic Profile (Amylase, Lipase)", "Iron Profile (Serum Iron, Transferrin, TIBC, UIBC)", "Advanced Iron Profile (Ferritin, Folate)", "Arthritis Profile (CRP, RA Factor, ASLO)", "Bone Tests (Calcium, Magnesium, Phosphorus)", "Vitamin-D", "Vitamin-B12", "Thyroid Profile (T3, T4, TSH)", "Cardiac Markers (APO-A, APO-B, APO-A : APO-B, LDH, CK-MB, HS-CRP)", "Cancer Markers (PSA, CEA, CA 19.9, CA 15.3, AFP)", "Complete Urine Examination (CUE)", "ECG", "2D ECHO / TMT", "X-ray Chest", "Pulmonary Function Test", "Ultrasound Abdomen & Pelvis"], "id": "P9", "order": 9, "home": false, "fasting": 10, "active": true, "premium": true, "top": false, "oldPrice": 15999, "subtitle": "Blood tests with scans", "member": 8099}, {"name": "Comprehensive Health Checkup for Women", "category": "Health Care Plus", "price": 9999, "tests": ["Complete Blood Count (CBC)", "Erythrocyte Sedimentation Rate (ESR)", "Blood Grouping & Rh Typing (BG)", "Diabetic Profile (FBS, PPBS, HbA1c, eAg)", "Renal Function Test (BU, BUN, SC, eGFR, Serum Uric Acid)", "Serum Electrolytes (Sodium, Potassium, Chloride)", "Lipid Profile (TC, TG, HDL, LDL, VLDL, TC/HDL Ratio)", "Liver Function Test (TB, DB, IB, SGOT, SGPT, ALP, TP, Alb, Glb, A:G, GGT)", "Pancreatic Profile (Amylase, Lipase)", "Iron Profile (Serum Iron, Transferrin, TIBC, UIBC)", "Advanced Iron Profile (Ferritin, Folate)", "Arthritis Profile (CRP, RA Factor, ASLO)", "Bone Tests (Calcium, Magnesium, Phosphorus)", "Vitamin-D", "Vitamin-B12", "Thyroid Profile (T3, T4, TSH)", "Cardiac Markers (APO-A, APO-B, APO-A : APO-B, LDH, CK-MB, HS-CRP)", "Cancer Markers (CA-125, CEA, CA 19.9, CA 15.3, AFP)", "Complete Urine Examination (CUE)", "ECG", "2D ECHO / TMT", "X-ray Chest", "Pulmonary Function Test", "Ultrasound Abdomen & Pelvis", "Ultrasound Breast"], "id": "P10", "order": 10, "home": false, "fasting": 10, "active": true, "premium": true, "top": false, "oldPrice": 16999, "subtitle": "Blood tests with scans", "member": 8999}, {"name": "Fever Panel", "category": "Screening Panels", "price": 999, "tests": ["Complete Blood Picture (CBC)", "Erythrocyte Sedimentation Rate (ESR)", "Widal Test", "C-Reactive Protein (CRP)", "Malarial Rapid Antigen (MP)", "Dengue Profile Rapid (NS1, IgG & IgM)", "Complete Urine Examination (CUE)"], "id": "P11", "order": 11, "home": true, "fasting": 0, "active": true, "premium": false, "top": false, "oldPrice": 1799, "subtitle": "", "member": 899}, {"name": "Diabetic Panel", "category": "Screening Panels", "price": 499, "tests": ["Fasting Blood Sugar (FBS)", "Post Prandial Blood Sugar (PPBS)", "Glycated Hemoglobin (HbA1c)", "Estimated Average Glucose (eAG)", "Complete Urine Examination (CUE)"], "id": "P12", "order": 12, "home": true, "fasting": 10, "active": true, "premium": false, "top": true, "oldPrice": 999, "subtitle": "", "member": 449}, {"name": "Advanced Diabetic Panel", "category": "Screening Panels", "price": 1199, "tests": ["Fasting Blood Sugar (FBS)", "Post Prandial Blood Sugar (PPBS)", "Glycated Hemoglobin (HbA1c)", "Estimated Average Glucose (eAG)", "HOMA-IR", "Complete Urine Examination (CUE)", "Fasting Urine Sugar (FUS)", "Post Prandial Urine Sugar (PPUS)"], "id": "P13", "order": 13, "home": true, "fasting": 10, "active": true, "premium": false, "top": false, "oldPrice": 1799, "subtitle": "", "member": 1079}, {"name": "Hypertensive Panel", "category": "Screening Panels", "price": 899, "tests": ["Complete Blood Picture (CBC)", "Random Blood Sugar (RBS)", "Renal Function Test (BU, BUN, SC, eGFR, Serum Uric Acid)", "Serum Electrolytes (Sodium, Potassium, Chloride)", "Complete Urine Examination (CUE)", "Urine Microalbumin"], "id": "P14", "order": 14, "home": true, "fasting": 0, "active": true, "premium": false, "top": false, "oldPrice": 1399, "subtitle": "", "member": 809}, {"name": "Kidney Panel", "category": "Screening Panels", "price": 999, "tests": ["Complete Blood Picture (CBC)", "Random Blood Sugar (RBS)", "Renal Function Test (BU, BUN, SC, eGFR, Serum Uric Acid)", "Serum Electrolytes (Sodium, Potassium, Chloride)", "Protein-Creatinine Ratio (PCR)", "Complete Urine Examination (CUE)"], "id": "P15", "order": 15, "home": true, "fasting": 0, "active": true, "premium": false, "top": false, "oldPrice": 1899, "subtitle": "", "member": 899}, {"name": "Lipid Panel", "category": "Screening Panels", "price": 1499, "tests": ["Complete Blood Picture (CBC)", "Apolipoprotein-A", "Apolipoprotein-B", "Lipid Profile (TC, TG, HDL, LDL, VLDL, TC/HDL Ratio)", "Complete Urine Examination (CUE)", "ECG"], "id": "P16", "order": 16, "home": false, "fasting": 10, "active": true, "premium": false, "top": false, "oldPrice": 2399, "subtitle": "", "member": 1349}, {"name": "Arthritis Panel", "category": "Screening Panels", "price": 2199, "tests": ["Complete Blood Picture (CBC)", "Serum Uric Acid", "Erythrocyte Sedimentation Rate (ESR)", "Bone Tests (Calcium, Magnesium, Phosphorus)", "Vitamin-D (25-OH)", "C-Reactive Protein (CRP)", "RA Factor", "Anti-Streptolysin O (ASLO)"], "id": "P17", "order": 17, "home": true, "fasting": 0, "active": true, "premium": false, "top": false, "oldPrice": 3200, "subtitle": "", "member": 1979}, {"name": "Cardiac Risk Panel", "category": "Screening Panels", "price": 2499, "tests": ["Complete Blood Picture (CBC)", "Lipid Profile (TC, TG, HDL, LDL, VLDL, TC/HDL Ratio)", "Apolipoprotein-A", "Apolipoprotein-B", "Lactate Dehydrogenase (LDH)", "Creatine Kinase - Myocardial Band (CK-MB)", "High Sensitivity-CRP (HS-CRP)", "Complete Urine Examination (CUE)", "ECG"], "id": "P18", "order": 18, "home": false, "fasting": 10, "active": true, "premium": false, "top": false, "oldPrice": 4499, "subtitle": "", "member": 2249}, {"name": "Fatty / Alcoholic Liver Panel", "category": "Screening Panels", "price": 3499, "tests": ["Complete Blood Picture (CBC)", "Random Blood Sugar (RBS)", "Liver Function Test (TB, DB, IB, SGOT, SGPT, ALP, TP, Alb, Glb, A:G, GGT)", "Pancreatic Profile (Amylase, Lipase)", "HBsAg Rapid", "HCV Rapid", "Complete Urine Examination (CUE)", "Liver Fibro Scan"], "id": "P19", "order": 19, "home": false, "fasting": 10, "active": true, "premium": false, "top": false, "oldPrice": 4999, "subtitle": "", "member": 3149}, {"name": "PCOS / Hormonal Panel", "category": "Screening Panels", "price": 2999, "tests": ["Complete Blood Picture (CBC)", "Random Blood Sugar (RBS)", "Thyroid Profile (T3, T4, TSH)", "Follicle Stimulating Hormone (FSH)", "Luteinizing Hormone (LH)", "Prolactin (PRL)", "Total Testosterone", "Progesterone", "USG Pelvis"], "id": "P20", "order": 20, "home": false, "fasting": 0, "active": true, "premium": false, "top": false, "oldPrice": 5130, "subtitle": "", "member": 2699}, {"name": "Anemia Panel", "category": "Screening Panels", "price": 2999, "tests": ["Complete Blood Picture (CBC)", "Erythrocyte Sedimentation Rate (ESR)", "Blood Grouping & Rh Typing (BG)", "Serum Iron", "Serum Transferrin", "Total Iron Binding Capacity (TIBC)", "Unsaturated Iron Binding Capacity (UIBC)", "Serum Ferritin", "Folic Acid / Folate - Serum", "Vitamin D (25-OH)", "Vitamin B12"], "id": "P21", "order": 21, "home": true, "fasting": 10, "active": true, "premium": false, "top": false, "oldPrice": 4999, "subtitle": "", "member": 2699}, {"name": "Allergy Panel", "category": "Screening Panels", "price": 1699, "tests": ["Complete Blood Picture (CBC)", "Erythrocyte Sedimentation Rate (ESR)", "C-Reactive Protein (CRP)", "IgE - Total"], "id": "P22", "order": 22, "home": true, "fasting": 0, "active": true, "premium": false, "top": false, "oldPrice": 1999, "subtitle": "", "member": 1529}, {"name": "Cancer Screening Panel (Male)", "category": "Screening Panels", "price": 2999, "tests": ["Complete Blood Picture (CBC)", "Erythrocyte Sedimentation Rate (ESR)", "Prostate Specific Antigen (PSA) - Total", "Carcino-Embryonic Antigen (CEA)", "CA 19.9", "CA 15.3", "Alpha Fetoprotein (AFP)", "Complete Urine Examination (CUE)", "USG Abdomen & Pelvis"], "id": "P23", "order": 23, "home": false, "fasting": 0, "active": true, "premium": false, "top": false, "oldPrice": 4999, "subtitle": "", "member": 2699}, {"name": "Cancer Screening Panel (Female)", "category": "Screening Panels", "price": 3999, "tests": ["Complete Blood Picture (CBC)", "Erythrocyte Sedimentation Rate (ESR)", "CA 125", "Carcino-Embryonic Antigen (CEA)", "CA 19.9", "CA 15.3", "Alpha Fetoprotein (AFP)", "Complete Urine Examination (CUE)", "USG Abdomen & Pelvis", "USG Sonomammogram"], "id": "P24", "order": 24, "home": false, "fasting": 0, "active": true, "premium": false, "top": false, "oldPrice": 6999, "subtitle": "", "member": 3599}, {"name": "Male Infertility Panel", "category": "Screening Panels", "price": 2499, "tests": ["Semen Analysis", "Follicle Stimulating Hormone", "Total Testosterone", "Prolactin", "Thyroid Profile", "HIV Rapid Test", "HBsAg Rapid", "HCV Rapid"], "id": "P25", "order": 25, "home": false, "fasting": 0, "active": true, "premium": false, "top": false, "oldPrice": 4999, "subtitle": "", "member": 2249}, {"name": "Female Infertility Panel", "category": "Screening Panels", "price": 2999, "tests": ["Follicle Stimulating Hormone", "LH", "Prolactin", "Estradiol", "Total Testosterone", "Progesterone", "Thyroid Profile", "HIV Rapid Test", "HBsAg Rapid", "HCV Rapid", "VDRL", "USG Pelvis (TVS)"], "id": "P26", "order": 26, "home": false, "fasting": 0, "active": true, "premium": false, "top": false, "oldPrice": 5999, "subtitle": "", "member": 2699}, {"name": "Vitamin Panel", "category": "Screening Panels", "price": 2499, "tests": ["Vitamin D", "Vitamin B12", "Vitamin B9 / Folate", "Calcium", "Magnesium"], "id": "P27", "order": 27, "home": true, "fasting": 0, "active": true, "premium": false, "top": false, "oldPrice": 3999, "subtitle": "", "member": 2249}];
 var DEMO_DIAG = {"cats": [{"id": "DC1", "name": "Ultrasound", "order": 1, "active": true, "home": false}, {"id": "DC2", "name": "X-Ray", "order": 2, "active": true, "home": false}, {"id": "DC3", "name": "Blood Tests", "order": 3, "active": true, "home": true}, {"id": "DC4", "name": "ECG & Cardiac", "order": 4, "active": true, "home": false}, {"id": "DC5", "name": "Other Tests", "order": 5, "active": true, "home": false}], "tests": [{"id": "T1", "name": "USG Abdomen", "category": "DC1", "type": "Abdomen & Pelvis", "price": 900, "order": 1, "active": true}, {"id": "T2", "name": "USG Pelvis", "category": "DC1", "type": "Abdomen & Pelvis", "price": 900, "order": 2, "active": true}, {"id": "T3", "name": "USG Abdomen & Pelvis", "category": "DC1", "type": "Abdomen & Pelvis", "price": 1300, "order": 3, "active": true}, {"id": "T4", "name": "USG Upper Abdomen", "category": "DC1", "type": "Abdomen & Pelvis", "price": 900, "order": 4, "active": true}, {"id": "T5", "name": "USG KUB (Kidneys, Ureters, Bladder)", "category": "DC1", "type": "Abdomen & Pelvis", "price": 900, "order": 5, "active": true}, {"id": "T6", "name": "USG Liver", "category": "DC1", "type": "Abdomen & Pelvis", "price": 800, "order": 6, "active": true}, {"id": "T7", "name": "USG Gallbladder", "category": "DC1", "type": "Abdomen & Pelvis", "price": 800, "order": 7, "active": true}, {"id": "T8", "name": "USG Pancreas", "category": "DC1", "type": "Abdomen & Pelvis", "price": 800, "order": 8, "active": true}, {"id": "T9", "name": "USG Spleen", "category": "DC1", "type": "Abdomen & Pelvis", "price": 800, "order": 9, "active": true}, {"id": "T10", "name": "USG Urinary Bladder (Pre & Post Void)", "category": "DC1", "type": "Abdomen & Pelvis", "price": 900, "order": 10, "active": true}, {"id": "T11", "name": "USG Prostate (Transabdominal)", "category": "DC1", "type": "Abdomen & Pelvis", "price": 900, "order": 11, "active": true}, {"id": "T12", "name": "USG Scrotum", "category": "DC1", "type": "Abdomen & Pelvis", "price": 1000, "order": 12, "active": true}, {"id": "T13", "name": "USG Appendix", "category": "DC1", "type": "Abdomen & Pelvis", "price": 900, "order": 13, "active": true}, {"id": "T14", "name": "USG Anterior Abdominal Wall / Hernia", "category": "DC1", "type": "Abdomen & Pelvis", "price": 900, "order": 14, "active": true}, {"id": "T15", "name": "Early Pregnancy (Dating) Scan", "category": "DC1", "type": "Pregnancy & Gynaecology", "price": 900, "order": 15, "active": true}, {"id": "T16", "name": "NT / NB Scan", "category": "DC1", "type": "Pregnancy & Gynaecology", "price": 1500, "order": 16, "active": true}, {"id": "T17", "name": "Anomaly Scan (Level II)", "category": "DC1", "type": "Pregnancy & Gynaecology", "price": 2200, "order": 17, "active": true}, {"id": "T18", "name": "Growth Scan", "category": "DC1", "type": "Pregnancy & Gynaecology", "price": 1100, "order": 18, "active": true}, {"id": "T19", "name": "Obstetric Doppler", "category": "DC1", "type": "Pregnancy & Gynaecology", "price": 1800, "order": 19, "active": true}, {"id": "T20", "name": "Biophysical Profile (BPP)", "category": "DC1", "type": "Pregnancy & Gynaecology", "price": 1400, "order": 20, "active": true}, {"id": "T21", "name": "Twin Pregnancy Scan", "category": "DC1", "type": "Pregnancy & Gynaecology", "price": 1800, "order": 21, "active": true}, {"id": "T22", "name": "Cervical Length Scan", "category": "DC1", "type": "Pregnancy & Gynaecology", "price": 1200, "order": 22, "active": true}, {"id": "T23", "name": "Follicular Study (Single Scan)", "category": "DC1", "type": "Pregnancy & Gynaecology", "price": 700, "order": 23, "active": true}, {"id": "T24", "name": "Follicular Study (Series)", "category": "DC1", "type": "Pregnancy & Gynaecology", "price": 2500, "order": 24, "active": true}, {"id": "T25", "name": "TVS Pelvis", "category": "DC1", "type": "Pregnancy & Gynaecology", "price": 1200, "order": 25, "active": true}, {"id": "T26", "name": "TVS Obstetric", "category": "DC1", "type": "Pregnancy & Gynaecology", "price": 1200, "order": 26, "active": true}, {"id": "T27", "name": "Post-delivery Pelvic Scan", "category": "DC1", "type": "Pregnancy & Gynaecology", "price": 900, "order": 27, "active": true}, {"id": "T28", "name": "Carotid Doppler", "category": "DC1", "type": "Doppler", "price": 2200, "order": 28, "active": true}, {"id": "T29", "name": "Lower Limb Arterial Doppler", "category": "DC1", "type": "Doppler", "price": 2200, "order": 29, "active": true}, {"id": "T30", "name": "Lower Limb Venous Doppler", "category": "DC1", "type": "Doppler", "price": 2200, "order": 30, "active": true}, {"id": "T31", "name": "Upper Limb Arterial Doppler", "category": "DC1", "type": "Doppler", "price": 2000, "order": 31, "active": true}, {"id": "T32", "name": "Upper Limb Venous Doppler", "category": "DC1", "type": "Doppler", "price": 2000, "order": 32, "active": true}, {"id": "T33", "name": "Renal Doppler", "category": "DC1", "type": "Doppler", "price": 2200, "order": 33, "active": true}, {"id": "T34", "name": "Portal Vein Doppler", "category": "DC1", "type": "Doppler", "price": 2000, "order": 34, "active": true}, {"id": "T35", "name": "Scrotal Doppler", "category": "DC1", "type": "Doppler", "price": 1800, "order": 35, "active": true}, {"id": "T36", "name": "Penile Doppler", "category": "DC1", "type": "Doppler", "price": 2500, "order": 36, "active": true}, {"id": "T37", "name": "USG Thyroid / Neck", "category": "DC1", "type": "Neck, Breast & Small Parts", "price": 900, "order": 37, "active": true}, {"id": "T38", "name": "USG Neck Soft Tissue & Lymph Nodes", "category": "DC1", "type": "Neck, Breast & Small Parts", "price": 900, "order": 38, "active": true}, {"id": "T39", "name": "USG Breast (Single)", "category": "DC1", "type": "Neck, Breast & Small Parts", "price": 900, "order": 39, "active": true}, {"id": "T40", "name": "USG Breast (Both)", "category": "DC1", "type": "Neck, Breast & Small Parts", "price": 1300, "order": 40, "active": true}, {"id": "T41", "name": "USG Salivary Glands", "category": "DC1", "type": "Neck, Breast & Small Parts", "price": 900, "order": 41, "active": true}, {"id": "T42", "name": "USG Axilla", "category": "DC1", "type": "Neck, Breast & Small Parts", "price": 900, "order": 42, "active": true}, {"id": "T43", "name": "USG Soft Tissue Swelling", "category": "DC1", "type": "Neck, Breast & Small Parts", "price": 900, "order": 43, "active": true}, {"id": "T44", "name": "USG Shoulder", "category": "DC1", "type": "Joints & Muscles", "price": 1300, "order": 44, "active": true}, {"id": "T45", "name": "USG Knee", "category": "DC1", "type": "Joints & Muscles", "price": 1300, "order": 45, "active": true}, {"id": "T46", "name": "USG Ankle / Heel", "category": "DC1", "type": "Joints & Muscles", "price": 1300, "order": 46, "active": true}, {"id": "T47", "name": "USG Wrist / Hand", "category": "DC1", "type": "Joints & Muscles", "price": 1300, "order": 47, "active": true}, {"id": "T48", "name": "USG Elbow", "category": "DC1", "type": "Joints & Muscles", "price": 1300, "order": 48, "active": true}, {"id": "T49", "name": "USG Hip (Adult)", "category": "DC1", "type": "Joints & Muscles", "price": 1300, "order": 49, "active": true}, {"id": "T50", "name": "USG Hip (Infant)", "category": "DC1", "type": "Joints & Muscles", "price": 1300, "order": 50, "active": true}, {"id": "T51", "name": "USG Chest / Pleural", "category": "DC1", "type": "Chest & Head", "price": 900, "order": 51, "active": true}, {"id": "T52", "name": "USG Cranial (Infant)", "category": "DC1", "type": "Chest & Head", "price": 1200, "order": 52, "active": true}, {"id": "T53", "name": "X-Ray Chest (PA View)", "category": "DC2", "type": "", "price": 400, "order": 53, "active": true}, {"id": "T54", "name": "X-Ray Skull", "category": "DC2", "type": "", "price": 500, "order": 54, "active": true}, {"id": "T55", "name": "X-Ray Cervical Spine", "category": "DC2", "type": "", "price": 500, "order": 55, "active": true}, {"id": "T56", "name": "X-Ray Dorsal Spine", "category": "DC2", "type": "", "price": 500, "order": 56, "active": true}, {"id": "T57", "name": "X-Ray Lumbosacral Spine", "category": "DC2", "type": "", "price": 600, "order": 57, "active": true}, {"id": "T58", "name": "X-Ray Pelvis", "category": "DC2", "type": "", "price": 500, "order": 58, "active": true}, {"id": "T59", "name": "X-Ray Shoulder", "category": "DC2", "type": "", "price": 500, "order": 59, "active": true}, {"id": "T60", "name": "X-Ray Hand / Wrist", "category": "DC2", "type": "", "price": 450, "order": 60, "active": true}, {"id": "T61", "name": "X-Ray Knee", "category": "DC2", "type": "", "price": 500, "order": 61, "active": true}, {"id": "T62", "name": "X-Ray Ankle / Foot", "category": "DC2", "type": "", "price": 450, "order": 62, "active": true}, {"id": "T63", "name": "X-Ray Abdomen (Erect / Supine)", "category": "DC2", "type": "", "price": 500, "order": 63, "active": true}, {"id": "T64", "name": "X-Ray PNS (Paranasal Sinuses)", "category": "DC2", "type": "", "price": 500, "order": 64, "active": true}, {"id": "T65", "name": "Complete Blood Count (CBC)", "category": "DC3", "type": "", "price": 350, "order": 65, "active": true}, {"id": "T66", "name": "Erythrocyte Sedimentation Rate (ESR)", "category": "DC3", "type": "", "price": 150, "order": 66, "active": true}, {"id": "T67", "name": "Fasting Blood Sugar (FBS)", "category": "DC3", "type": "", "price": 100, "order": 67, "active": true}, {"id": "T68", "name": "Post Prandial Blood Sugar (PPBS)", "category": "DC3", "type": "", "price": 100, "order": 68, "active": true}, {"id": "T69", "name": "HbA1c", "category": "DC3", "type": "", "price": 600, "order": 69, "active": true}, {"id": "T70", "name": "Lipid Profile", "category": "DC3", "type": "", "price": 650, "order": 70, "active": true}, {"id": "T71", "name": "Liver Function Test (LFT)", "category": "DC3", "type": "", "price": 700, "order": 71, "active": true}, {"id": "T72", "name": "Kidney Function Test (KFT)", "category": "DC3", "type": "", "price": 650, "order": 72, "active": true}, {"id": "T73", "name": "Thyroid Profile (T3, T4, TSH)", "category": "DC3", "type": "", "price": 700, "order": 73, "active": true}, {"id": "T74", "name": "TSH", "category": "DC3", "type": "", "price": 400, "order": 74, "active": true}, {"id": "T75", "name": "Vitamin D (25-OH)", "category": "DC3", "type": "", "price": 1200, "order": 75, "active": true}, {"id": "T76", "name": "Vitamin B12", "category": "DC3", "type": "", "price": 1100, "order": 76, "active": true}, {"id": "T77", "name": "C-Reactive Protein (CRP)", "category": "DC3", "type": "", "price": 500, "order": 77, "active": true}, {"id": "T78", "name": "Serum Uric Acid", "category": "DC3", "type": "", "price": 250, "order": 78, "active": true}, {"id": "T79", "name": "Complete Urine Examination (CUE)", "category": "DC3", "type": "", "price": 150, "order": 79, "active": true}, {"id": "T80", "name": "Dengue NS1 Antigen", "category": "DC3", "type": "", "price": 900, "order": 80, "active": true}, {"id": "T81", "name": "Malaria Antigen", "category": "DC3", "type": "", "price": 400, "order": 81, "active": true}, {"id": "T82", "name": "Widal Test", "category": "DC3", "type": "", "price": 300, "order": 82, "active": true}, {"id": "T83", "name": "ECG", "category": "DC4", "type": "", "price": 250, "order": 83, "active": true}, {"id": "T84", "name": "2D Echo", "category": "DC4", "type": "", "price": 1800, "order": 84, "active": true}, {"id": "T85", "name": "TMT (Treadmill Test)", "category": "DC4", "type": "", "price": 1500, "order": 85, "active": true}, {"id": "T86", "name": "ECG + 2D Echo", "category": "DC4", "type": "", "price": 1950, "order": 86, "active": true}, {"id": "T87", "name": "Liver FibroScan", "category": "DC5", "type": "", "price": 1800, "order": 87, "active": true}, {"id": "T88", "name": "Pulmonary Function Test (PFT)", "category": "DC5", "type": "", "price": 800, "order": 88, "active": true}, {"id": "T89", "name": "Semen Analysis", "category": "DC5", "type": "", "price": 500, "order": 89, "active": true}]};
 var DEMO_LOCATIONS = [
-  { id: 'L1', name: 'Anjana Scans & Diagnostics, Madanapalle', address: '# 4-48, Marpuri Street, Behind Vishal Mart, Madanapalle - 517325, Annamayya Dist, A.P.', phone: '7382082555, 9347558543', opens: '06:00', closes: '17:00', clinic: true, home: true, capacity: 3 },
+  { id: 'L1', name: 'Anjana Scans & Diagnostics, Madanapalle', address: '# 4-48, Marpuri Street, Behind Vishal Mart, Madanapalle - 517325, Annamayya Dist, A.P.', phone: '7382082555, 9347558543', opens: '06:00', closes: '17:00', clinic: true, home: true, homeOpens: '06:00', homeCloses: '10:00', capacity: 3 },
   { id: 'L2', name: 'Sample centre (other town)', address: 'Address shared by the clinic', phone: '9347558543', opens: '08:00', closes: '17:00', clinic: true, home: false, capacity: 3 }
 ];
 
-var S = { pkCats: [], adminPkCats: [], pkCatEdit: null, staff: false, packages: [], locations: [], cats: [], tests: [], dcat: '', dq: '', dtype: '', basket: [], adminDiag: { cats: [], tests: [] }, adminDcat: '', aq: '', dCatEdit: null, dEdit: null, dBulk: null, token: '', role: '', admin: false, phone: '', patients: [], pkgId: '', patientId: '', tab: 'Health Care', open: {},
+var S = { addons: [], blocks: [], adminBlocks: [], blkEdit: null, calMonth: '', pkCats: [], adminPkCats: [], pkCatEdit: null, staff: false, packages: [], locations: [], cats: [], tests: [], dcat: '', dq: '', dtype: '', basket: [], adminDiag: { cats: [], tests: [] }, adminDcat: '', aq: '', dCatEdit: null, dEdit: null, dBulk: null, token: '', role: '', admin: false, phone: '', patients: [], pkgId: '', patientId: '', tab: 'Health Care', open: {},
   sel: { loc: '', visit: 'clinic', date: '', time: '', address: '' }, full: [],
   login: { step: 'phone', role: 'patient', phone: '', busy: false, err: '' },
   pf: { mode: 'list', id: '', name: '', age: '', gender: '', relation: 'Myself', err: '', busy: false },
@@ -369,7 +388,15 @@ function fromMin(m) { return p2(Math.floor(m / 60)) + ':' + p2(m % 60); }
 function fmt12(t) { var h = +t.slice(0, 2); return (h % 12 || 12) + ':' + t.slice(3, 5) + ' ' + (h >= 12 ? 'PM' : 'AM'); }
 function shortTest(t) { var s = t.replace(/\s*\([^)]*\)\s*$/, ''); return s.length >= 6 ? s : t; }
 function byId(list, id) { return list.filter(function (x) { return x.id === id; })[0] || null; }
-function curPkg() { return S.pkgId === '__basket' ? basketPkg() : byId(S.packages, S.pkgId); }
+function curPkg() { return S.pkgId === '__basket' ? basketPkg() : cartPkg(); }
+function addonItems() { return S.addons.map(function (id) { return byId(S.tests, id); }).filter(Boolean); }
+function addonTotal() { return addonItems().reduce(function (s, x) { return s + x.price; }, 0); }
+function cartPkg() {
+  var p = byId(S.packages, S.pkgId); if (!p) return null;
+  var it = addonItems(); if (!it.length) return p;
+  var home = !!p.home && it.every(function (x) { var c = catById(x.category); return c && c.home; });
+  return Object.assign({}, p, { name: p.name + ' + ' + it.length + ' add-on' + (it.length > 1 ? 's' : ''), price: p.price + addonTotal(), home: home, base: p });
+}
 function catById(id) { return byId(S.cats, id); }
 function basketItems() { return S.basket.map(function (id) { return byId(S.tests, id); }).filter(Boolean); }
 function basketTotal() { return basketItems().reduce(function (s, x) { return s + x.price; }, 0); }
@@ -386,6 +413,8 @@ function applyConfig(r) {
   S.cats = (r.diagCats || []).slice().sort(function (a, b) { return a.order - b.order; });
   S.tests = (r.tests || []).map(function (x) { x.price = Number(x.price) || 0; return x; });
   S.basket = S.basket.filter(function (id) { return byId(S.tests, id); });
+  S.addons = S.addons.filter(function (id) { var x = byId(S.tests, id); return x && x.addon !== false; });
+  S.blocks = r.blocks || [];
 }
 function curLoc() { return byId(S.locations, S.sel.loc); }
 function curPatient() { return byId(S.patients, S.patientId); }
@@ -405,23 +434,53 @@ function dateParts(iso) {
   return { wd: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getUTCDay()], day: +p[2], mon: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+p[1] - 1] };
 }
 function longDate(iso) { var d = dateParts(iso); return d.wd + ' ' + d.day + ' ' + d.mon; }
-/* Opened before the cutoff: today + next 2 days. Opened after: the next 3 days. */
-function dateOptions() {
+/* Opened before the cutoff: from today. Opened after: from tomorrow. Up to SETTINGS.days days. */
+function windowDates() {
   var n = istNow(), start = n.min < toMin(SETTINGS.cutoff) ? 0 : 1, out = [];
-  for (var i = 0; i < SETTINGS.days; i++) {
-    var iso = addDays(n.date, start + i);
-    out.push({ iso: iso, label: (start + i) === 0 ? 'Today' : (start + i) === 1 ? 'Tomorrow' : dateParts(iso).wd });
-  }
+  for (var i = 0; i < SETTINGS.days; i++) out.push(addDays(n.date, start + i));
   return out;
+}
+function blockHits(b, loc, visit, date) {
+  return (b.loc === 'ALL' || b.loc === loc.id) && (b.visit === 'all' || b.visit === visit) && date >= b.from && date <= b.to;
+}
+function dayClosed(loc, visit, date) {
+  return S.blocks.some(function (b) { return blockHits(b, loc, visit, date) && !(b.fromTime && b.toTime); });
+}
+function slotClosed(loc, visit, date, t) {
+  var m = toMin(t);
+  return S.blocks.some(function (b) { return blockHits(b, loc, visit, date) && b.fromTime && b.toTime && m >= toMin(b.fromTime) && m < toMin(b.toTime); });
+}
+function availableDates(loc, visit) {
+  return windowDates().filter(function (d) { return !dayClosed(loc, visit, d); });
+}
+var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function calendarHTML(avail) {
+  var win = windowDates(), fy = win[0].slice(0, 7), ly = win[win.length - 1].slice(0, 7);
+  var ym = S.calMonth && S.calMonth >= fy && S.calMonth <= ly ? S.calMonth : (S.sel.date || win[0]).slice(0, 7);
+  S.calMonth = ym;
+  var y = +ym.slice(0, 4), m = +ym.slice(5, 7), lead = new Date(Date.UTC(y, m - 1, 1)).getUTCDay(), dim = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  var h = '<div class="cal"><div class="calh"><button data-act="calprev" aria-label="Previous month"' + (ym <= fy ? ' disabled' : '') + '>' + ic('back') + '</button><b>' + MONTHS[m - 1] + ' ' + y + '</b><button data-act="calnext" aria-label="Next month"' + (ym >= ly ? ' disabled' : '') + '>' + ic('right') + '</button></div>' +
+    '<div class="calw">' + ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(function (d) { return '<span>' + d + '</span>'; }).join('') + '</div><div class="calg">';
+  for (var i = 0; i < lead; i++) h += '<span class="cd hide"></span>';
+  for (var d = 1; d <= dim; d++) {
+    var iso = ym + '-' + p2(d);
+    if (avail.indexOf(iso) >= 0) h += '<button class="cd' + (iso === S.sel.date ? ' on' : '') + '" data-act="date" data-d="' + iso + '" aria-label="' + esc(longDate(iso)) + '">' + d + '</button>';
+    else if (win.indexOf(iso) >= 0) h += '<span class="cd hide"></span>';
+    else h += '<span class="cd off">' + d + '</span>';
+  }
+  return h + '</div></div>';
 }
 function slotList() {
   var loc = curLoc(); if (!loc || !S.sel.date) return [];
   var open = toMin(SETTINGS.slotStart), close = toMin(SETTINGS.slotEnd), step = SETTINGS.step;
   if (S.sel.visit === 'clinic') { open = Math.max(open, toMin(loc.opens)); close = Math.min(close, toMin(loc.closes)); }
+  else if (loc.homeOpens && loc.homeCloses) { open = toMin(loc.homeOpens); close = toMin(loc.homeCloses); }
+  open += SETTINGS.gap;
   var n = istNow(), out = [];
   for (var m = Math.ceil(open / step) * step; m <= close; m += step) {
     var t = fromMin(m);
     if (S.sel.date === n.date && m < n.min + SETTINGS.lead) continue;
+    if (slotClosed(loc, S.sel.visit, S.sel.date, t)) continue;
     out.push({ t: t, full: S.full.indexOf(t) >= 0 });
   }
   return out;
@@ -451,13 +510,21 @@ function demoBookings() {
   }
   return DEMO_BOOKINGS;
 }
+var DEMO_BLOCKS = [];
 function demoApi(action, b) {
   return new Promise(function (res, rej) {
     var done = function (o) { setTimeout(function () { res(o); }, 120); };
     var bad = function (m, c) { var e = new Error(m); e.code = c || 'x'; setTimeout(function () { rej(e); }, 120); };
     var pts = function () { try { return JSON.parse(load('demo_pts_' + S.phone) || '[]'); } catch (e) { return []; } };
-    if (action === 'config') return done({ ok: true, diagCats: DEMO_DIAG.cats.filter(function (c) { return c.active; }), tests: DEMO_DIAG.tests.filter(function (x) { var c = byId(DEMO_DIAG.cats, x.category); return x.active && c && c.active; }), pkCats: DEMO_PKCATS.filter(function (c) { return c.active; }), packages: DEMO_PACKAGES.filter(function (p) { return p.active; }), locations: DEMO_LOCATIONS.filter(function (l) { return l.active !== false; }), settings: SETTINGS });
-    if (action === 'slots') return done({ ok: true, full: ['08:00', '09:30'] });
+    if (action === 'config') return done({ ok: true, diagCats: DEMO_DIAG.cats.filter(function (c) { return c.active; }), tests: DEMO_DIAG.tests.filter(function (x) { var c = byId(DEMO_DIAG.cats, x.category); return x.active && c && c.active; }), pkCats: DEMO_PKCATS.filter(function (c) { return c.active; }), packages: DEMO_PACKAGES.filter(function (p) { return p.active; }), locations: DEMO_LOCATIONS.filter(function (l) { return l.active !== false; }), blocks: DEMO_BLOCKS.slice(), settings: SETTINGS });
+    if (action === 'slots') return done({ ok: true, full: ['09:00', '10:30'], closed: false });
+    if (action === 'adminBlocks') return done({ ok: true, blocks: DEMO_BLOCKS.slice() });
+    if (action === 'adminSaveBlock') {
+      if (S.phone !== '9999999999') return bad('Please log in as staff to continue.', 'auth');
+      DEMO_BLOCKS.push({ id: 'B' + (DEMO_BLOCKS.length + 1) + Date.now() % 1000, loc: b.locationId || 'ALL', from: b.from, to: b.to || b.from, fromTime: b.whole ? '' : b.fromTime, toTime: b.whole ? '' : b.toTime, visit: b.visit || 'all', reason: b.reason || '', active: true });
+      return done({ ok: true, blocks: DEMO_BLOCKS.slice() });
+    }
+    if (action === 'adminDeleteBlock') { DEMO_BLOCKS = DEMO_BLOCKS.filter(function (x) { return x.id !== b.id; }); return done({ ok: true, blocks: DEMO_BLOCKS.slice() }); }
     if (action === 'sendOtp') return done({ ok: true });
     if (action === 'verifyOtp') {
       if (String(b.code) !== '123456') return bad('That code is not correct or has expired.', 'code');
@@ -471,7 +538,7 @@ function demoApi(action, b) {
     }
     if (action === 'deletePatient') { var l2 = pts().filter(function (x) { return x.id !== b.id; }); store('demo_pts_' + S.phone, JSON.stringify(l2)); return done({ ok: true, patients: l2 }); }
     if (action === 'book') {
-      var p = b.packageId === '__basket' ? basketPkg() : byId(DEMO_PACKAGES, b.packageId), lc = byId(DEMO_LOCATIONS, b.locationId), pt = byId(pts(), b.patientId);
+      var p = b.packageId === '__basket' ? basketPkg() : (b.testIds && b.testIds.length ? cartPkg() : byId(DEMO_PACKAGES, b.packageId)), lc = byId(DEMO_LOCATIONS, b.locationId), pt = byId(pts(), b.patientId);
       var bl = demoBookings(), bn = 'AD-' + b.date.replace(/-/g, '').slice(2) + '-' + ('00' + (++DEMO_SEQ)).slice(-3);
       bl.push({ id: bn, name: pt ? pt.name : '', age: pt ? pt.age : 0, gender: pt ? pt.gender : '', phone: S.phone, pkg: b.packageId === '__basket' ? p.tests.join('; ') : p.name, price: p.price, loc: lc.name, visit: b.visit === 'home' ? 'Home visit' : 'Clinic visit', address: b.address || '', date: b.date, time: b.time, status: 'Confirmed' });
       return done({ ok: true, booking: { id: bn, date: b.date, time: b.time, packageName: p.name, price: p.price, visit: b.visit, location: lc.name, locationAddress: lc.address, address: b.address || '', fasting: p.fasting, patientName: pt ? pt.name : '', whatsapp: 'sent' } });
@@ -487,7 +554,7 @@ function demoApi(action, b) {
       DEMO_DIAG.cats = DEMO_DIAG.cats.filter(function (x) { return x.id !== b.id; }); return done({ ok: true, cats: DEMO_DIAG.cats.slice(), tests: DEMO_DIAG.tests.slice() });
     }
     if (action === 'adminSaveTest') {
-      var tr = { id: b.id || ('T' + (DEMO_DIAG.tests.length + 1) + Date.now() % 1000), name: b.name, category: b.category, type: b.type || '', price: +b.price, order: +b.order || DEMO_DIAG.tests.length + 1, active: !!b.active };
+      var tr = { id: b.id || ('T' + (DEMO_DIAG.tests.length + 1) + Date.now() % 1000), name: b.name, category: b.category, type: b.type || '', price: +b.price, order: +b.order || DEMO_DIAG.tests.length + 1, active: !!b.active, addon: b.addon === undefined ? true : !!b.addon };
       var ti = DEMO_DIAG.tests.map(function (x) { return x.id; }).indexOf(tr.id); if (ti >= 0) DEMO_DIAG.tests[ti] = tr; else DEMO_DIAG.tests.push(tr);
       return done({ ok: true, cats: DEMO_DIAG.cats.slice(), tests: DEMO_DIAG.tests.slice() });
     }
@@ -513,7 +580,7 @@ function demoApi(action, b) {
     if (action === 'adminStatus') { if (S.phone !== '9999999999') return bad('Please log in as staff to continue.', 'auth'); var sb = byId(demoBookings(), b.id); if (sb) sb.status = b.status; return done({ ok: true }); }
     if (action === 'adminLocations') return done({ ok: true, locations: DEMO_LOCATIONS.map(function (l) { return Object.assign({ active: true }, l); }) });
     if (action === 'adminSaveLocation') {
-      var lr = { id: b.id || ('L' + (DEMO_LOCATIONS.length + 1) + Date.now() % 1000), name: b.name, address: b.address, phone: b.phone, opens: b.opens, closes: b.closes, clinic: !!b.clinic, home: !!b.home, capacity: +b.capacity || 3, active: !!b.active };
+      var lr = { id: b.id || ('L' + (DEMO_LOCATIONS.length + 1) + Date.now() % 1000), name: b.name, address: b.address, phone: b.phone, opens: b.opens, closes: b.closes, clinic: !!b.clinic, home: !!b.home, homeOpens: b.homeOpens || '', homeCloses: b.homeCloses || '', capacity: +b.capacity || 3, active: !!b.active };
       var li = DEMO_LOCATIONS.map(function (x) { return x.id; }).indexOf(lr.id); if (li >= 0) DEMO_LOCATIONS[li] = lr; else DEMO_LOCATIONS.push(lr);
       return done({ ok: true, id: lr.id, locations: DEMO_LOCATIONS.slice() });
     }
@@ -565,13 +632,16 @@ function route() {
   if ((r === 'patient' || r === 'visit') && !S.token) { S.next = r; r = 'login'; }
   if (r === 'visit' && !(curPkg() && curPatient())) r = curPkg() ? 'patient' : 'health';
   if (r === 'patient' && !curPkg()) r = 'health';
+  if ((r === 'addons' || r === 'cart') && !byId(S.packages, S.pkgId)) r = 'health';
   if (r === 'admin' && !(S.admin || S.staff)) r = 'login';
   header(); document.documentElement.style.setProperty('--hh', (document.querySelector('.hdr').offsetHeight || 71) + 'px');
-  var bar = '', known = { health: 1, scans: 1, basket: 1, patient: 1, visit: 1, login: 1, done: 1, admin: 1 };
+  var bar = '', known = { health: 1, scans: 1, basket: 1, addons: 1, cart: 1, patient: 1, visit: 1, login: 1, done: 1, admin: 1 };
   $('app').className = known[r] ? '' : 'home';
   if (r === 'health') viewHealth();
   else if (r === 'scans') bar = viewScans();
   else if (r === 'basket') bar = viewBasket();
+  else if (r === 'addons') bar = viewAddons();
+  else if (r === 'cart') bar = viewCart();
   else if (r === 'patient') bar = viewPatient();
   else if (r === 'visit') bar = viewVisit();
   else if (r === 'login') viewLogin();
@@ -584,7 +654,9 @@ function route() {
 function backTarget() {
   var r = curRoute();
   if (r === 'basket') return 'scans';
-  if (r === 'patient') return S.pkgId === '__basket' ? 'basket' : 'health';
+  if (r === 'addons') return 'health';
+  if (r === 'cart') return 'addons';
+  if (r === 'patient') return S.pkgId === '__basket' ? 'basket' : 'cart';
   if (r === 'visit') return 'patient';
   return '';
 }
@@ -636,16 +708,17 @@ function viewHome() {
 
 function dTests() {
   var q = S.dq.trim().toLowerCase();
-  return S.tests.filter(function (x) { return x.category === S.dcat && (!S.dtype || x.type === S.dtype) && (!q || (x.name + ' ' + (x.type || '')).toLowerCase().indexOf(q) >= 0); });
+  var ad = curRoute() === 'addons';
+  return S.tests.filter(function (x) { return (!ad || x.addon !== false) && x.category === S.dcat && (!S.dtype || x.type === S.dtype) && (!q || (x.name + ' ' + (x.type || '')).toLowerCase().indexOf(q) >= 0); });
 }
 function drawDlist() {
   var el = $('dlist'); if (!el) return;
-  var list = dTests(), c = catById(S.dcat), total = S.tests.filter(function (x) { return x.category === S.dcat; }).length;
+  var list = dTests(), c = catById(S.dcat), total = (curRoute() === 'addons' ? addonPool() : S.tests).filter(function (x) { return x.category === S.dcat; }).length;
   var cnt = $('dcount'); if (cnt) cnt.textContent = (S.dq.trim() || S.dtype) ? list.length + ' of ' + total + ' tests shown' : total + ' tests available';
   if (!list.length) { el.innerHTML = '<p class="hint" style="text-align:center;margin:24px 0">No ' + esc(c ? c.name : '') + ' tests match "' + esc(S.dq) + '". Try another word, or message us on WhatsApp.</p>'; return; }
   el.innerHTML = list.map(function (x) {
-    var on = S.basket.indexOf(x.id) >= 0;
-    return '<div class="trow' + (on ? ' on' : '') + '"><div class="tn"><b>' + esc(x.name) + '</b>' + (x.type ? '<small>' + esc(x.type) + '</small>' : '') + '</div><div class="tp">' + money(x.price) + '</div><button class="tadd' + (on ? ' on' : '') + '" data-act="tbasket" data-id="' + esc(x.id) + '">' + (on ? 'Added' : 'Add') + '</button></div>';
+    var ad = curRoute() === 'addons', on = (ad ? S.addons : S.basket).indexOf(x.id) >= 0;
+    return '<div class="trow' + (on ? ' on' : '') + '"><div class="tn"><b>' + esc(x.name) + '</b>' + (x.type ? '<small>' + esc(x.type) + '</small>' : '') + '</div><div class="tp">' + money(x.price) + '</div><button class="tadd' + (on ? ' on' : '') + '" data-act="' + (ad ? 'taddon' : 'tbasket') + '" data-id="' + esc(x.id) + '">' + (on ? 'Added' : 'Add') + '</button></div>';
   }).join('');
 }
 function basketBar(label, act, btn) {
@@ -669,6 +742,47 @@ function viewScans() {
   h += '<p class="hint" id="dcount" style="margin:0 0 10px"></p><div id="dlist"></div>';
   $('app').innerHTML = h; drawDlist();
   return basketBar('', 'basket', 'View basket');
+}
+/* ---------- add-ons and cart (health package flow) ---------- */
+function addonPool() { return S.tests.filter(function (x) { return x.addon !== false; }); }
+function addonCats() { return S.cats.filter(function (k) { return addonPool().some(function (x) { return x.category === k.id; }); }); }
+function viewAddons() {
+  var p = byId(S.packages, S.pkgId), cats = addonCats();
+  if (!S.dcat || !cats.some(function (k) { return k.id === S.dcat; })) { S.dcat = cats.length ? cats[0].id : ''; S.dtype = ''; S.dq = ''; }
+  var c = catById(S.dcat), n = S.addons.length;
+  var h = '<h1>Add-ons</h1><p class="sub">Add scans or blood tests to your package, or skip this step.</p>' +
+    '<div class="pk-sum"><div><b>' + esc(p.name) + '</b><small>' + p.tests.length + ' tests included</small></div><div style="text-align:right"><div class="pr">' + money(p.price) + '</div></div></div>';
+  if (!cats.length) {
+    $('app').innerHTML = h + '<p class="hint">No add-on tests are available right now.</p>';
+  } else {
+    h += '<div class="dtabs">' + cats.map(function (k) {
+      return '<button class="dtab' + (k.id === S.dcat ? ' on' : '') + '" data-act="dcat" data-id="' + esc(k.id) + '">' + esc(k.name) + '<small>' + addonPool().filter(function (x) { return x.category === k.id; }).length + '</small></button>';
+    }).join('') + '</div>';
+    var types = []; addonPool().forEach(function (x) { if (x.category === S.dcat && x.type && types.indexOf(x.type) < 0) types.push(x.type); });
+    h += '<div class="srch">' + ic('search') + '<input id="dq" type="search" autocomplete="off" placeholder="Search ' + esc(c ? c.name : '') + ' tests" data-in="dq" value="' + esc(S.dq) + '"></div>';
+    if (types.length) h += '<div class="types"><button class="chip' + (!S.dtype ? ' on' : '') + '" data-act="dtype" data-t="">All types</button>' + types.map(function (ty) { return '<button class="chip' + (S.dtype === ty ? ' on' : '') + '" data-act="dtype" data-t="' + esc(ty) + '">' + esc(ty) + '</button>'; }).join('') + '</div>';
+    h += '<p class="hint" id="dcount" style="margin:0 0 10px"></p><div id="dlist"></div>';
+    $('app').innerHTML = h; drawDlist();
+  }
+  return '<div class="bar"><div class="bar-in"><div class="sum">' + (n ? '<b>' + n + ' add-on' + (n > 1 ? 's' : '') + '</b>+ ' + money(addonTotal()) : '<b>No add-ons</b>Optional') + '</div><button class="btn" data-act="tocart">' + (n ? 'Go to cart' : 'Skip and go to cart') + '</button></div></div>';
+}
+function viewCart() {
+  var p = byId(S.packages, S.pkgId), it = addonItems(), cp = cartPkg();
+  var h = '<h1>Your cart</h1><p class="sub">Review your selection, then confirm to choose a date and time.</p>' +
+    '<section class="card"><div class="sec"><h2>Health package</h2></div><b>' + esc(p.name) + '</b><div class="m" style="color:var(--muted);font-size:13px;margin-top:2px">' + esc(p.category) + ' | ' + p.tests.length + ' tests</div>' +
+    '<div class="tot" style="margin-top:10px"><span>Package price</span><span>' + money(p.price) + '</span></div></section>';
+  if (it.length) {
+    h += '<h2 style="font-size:16px;margin:14px 2px 8px">Add-ons</h2>';
+    it.forEach(function (x) {
+      var c = catById(x.category);
+      h += '<div class="trow on"><div class="tn"><b>' + esc(x.name) + '</b><small>' + esc((c ? c.name : '') + (x.type ? ' / ' + x.type : '')) + '</small></div><div class="tp">' + money(x.price) + '</div><button class="tadd on" data-act="rmaddon" data-id="' + esc(x.id) + '">Remove</button></div>';
+    });
+  }
+  h += '<div class="tot"><span>Total' + (it.length ? ' (package + ' + it.length + ' add-on' + (it.length > 1 ? 's' : '') + ')' : '') + '</span><span>' + money(cp.price) + '</span></div>' +
+    '<button class="btn line block" data-act="moreaddons" style="margin-top:6px">+ Add more scans / blood tests</button>';
+  if (S.err) h += '<p class="err" role="alert">' + esc(S.err) + '</p>';
+  $('app').innerHTML = h;
+  return '<div class="bar"><div class="bar-in"><div class="gap"><button class="btn line" data-act="cancelcart">Cancel</button><button class="btn" data-act="confirmcart">Confirm</button></div></div></div>';
 }
 function viewBasket() {
   var it = basketItems();
@@ -740,7 +854,7 @@ function viewLogin() {
 }
 
 function pkgSummary(changeAct) {
-  var p = curPkg(); if (p.id === '__basket') changeAct = 'basket';
+  var p = curPkg(); changeAct = S.pkgId === '__basket' ? 'basket' : 'cart';
   return '<div class="pk-sum"><div><b>' + esc(p.name) + '</b><small>' + esc(p.category) + '</small></div><div style="text-align:right"><div class="pr">' + money(p.price) + '</div><button class="link" data-act="' + changeAct + '">Change</button></div></div>';
 }
 
@@ -785,22 +899,26 @@ function viewVisit() {
     h += '<div class="info"><div>' + ic('building') + '<span><b>' + esc(loc.name) + '</b></span></div>' +
       (loc.address ? '<div>' + ic('pin') + '<span>' + esc(loc.address) + '</span></div>' : '') +
       (loc.phone ? '<div>' + ic('phone') + '<span>' + loc.phone.split(',').map(function (n) { return '<a href="tel:' + esc(n.replace(/[^\d+]/g, '')) + '">' + esc(n.trim()) + '</a>'; }).join(', ') + '</span></div>' : '') +
-      '<div>' + ic('clock') + '<span>Open ' + fmt12(loc.opens) + ' to ' + fmt12(loc.closes) + '</span></div></div>';
+      '<div>' + ic('clock') + '<span>' + (sel.visit === 'home' && loc.homeOpens && loc.homeCloses ? 'Home collection ' + fmt12(loc.homeOpens) + ' to ' + fmt12(loc.homeCloses) : 'Open ' + fmt12(loc.opens) + ' to ' + fmt12(loc.closes)) + '</span></div></div>';
     if (sel.visit === 'home') h += '<div style="margin-top:14px"><label class="f" for="addr">Your address for home collection</label><textarea id="addr" data-in="address" placeholder="House number, street, landmark, area">' + esc(sel.address) + '</textarea></div>';
   }
   if (pkg.fasting) h += '<div class="notice">' + ic('alert') + '<div><b>' + pkg.fasting + '-hour fasting required</b> before this test. Water is allowed.</div></div>';
   h += '</section>';
 
-  var dates = dateOptions();
-  if (sel.date && !dates.some(function (d) { return d.iso === sel.date; })) { sel.date = ''; sel.time = ''; }
-  if (!sel.date) sel.date = dates[0].iso;
-  h += '<section class="card"><div class="sec"><span class="num">2</span><h2>Date and time</h2></div><div class="dates">' +
-    dates.map(function (d) { var p = dateParts(d.iso); return '<button class="date' + (d.iso === sel.date ? ' on' : '') + '" data-act="date" data-d="' + d.iso + '"><small>' + d.label + '</small><b>' + p.day + '</b><span>' + p.mon + '</span></button>'; }).join('') + '</div>';
-  var slots = loc ? slotList() : [];
-  if (!loc) h += '<p class="hint">Choose a location to see available times.</p>';
-  else if (!slots.length) h += '<p class="hint">No more slots on this day. Please choose another date.</p>';
-  else h += '<div class="slots">' + slots.map(function (s) { return '<button class="slot' + (s.t === sel.time ? ' on' : '') + '" data-act="time" data-t="' + s.t + '"' + (s.full ? ' disabled' : '') + '>' + fmt12(s.t) + '</button>'; }).join('') + '</div>';
-  h += '<p class="hint">Same-day booking closes at ' + fmt12(SETTINGS.cutoff) + '. Slots are ' + SETTINGS.step + ' minutes apart.</p></section>';
+  var avail = loc ? availableDates(loc, sel.visit) : [];
+  if (sel.date && avail.indexOf(sel.date) < 0) { sel.date = ''; sel.time = ''; }
+  if (loc && !sel.date && avail.length) sel.date = avail[0];
+  h += '<section class="card"><div class="sec"><span class="num">2</span><h2>Date and time</h2></div>';
+  if (!loc) h += '<p class="hint">Choose a location to see available dates.</p>';
+  else if (!avail.length) h += '<p class="hint">No dates are open for booking right now. Please call us.</p>';
+  else {
+    h += calendarHTML(avail) + '<p class="seldate">' + esc(longDate(sel.date)) + '</p>';
+    var slots = slotList();
+    if (!slots.length) h += '<p class="hint">No more slots on this day. Please choose another date.</p>';
+    else h += '<div class="slots">' + slots.map(function (s) { return '<button class="slot' + (s.t === sel.time ? ' on' : '') + '" data-act="time" data-t="' + s.t + '"' + (s.full ? ' disabled' : '') + '>' + fmt12(s.t) + '</button>'; }).join('') + '</div>';
+    h += '<p class="hint">Bookings open up to ' + SETTINGS.days + ' days ahead. The first slot is ' + (SETTINGS.gap / 60 === 1 ? '1 hour' : SETTINGS.gap + ' minutes') + ' after opening. Same-day booking closes at ' + fmt12(SETTINGS.cutoff) + '.</p>';
+  }
+  h += '</section>';
   if (S.err) h += '<p class="err" role="alert">' + esc(S.err) + '</p>';
   $('app').innerHTML = h;
 
@@ -823,11 +941,12 @@ function viewDone() {
 /* ---------- admin ---------- */
 function viewAdmin() {
   if (!S.admin) S.adminTab = 'bookings';
-  var h = !S.admin ? '<h1>Bookings</h1><p class="sub" style="margin-top:-6px">View only</p><div id="abody"></div>' : '<h1>Admin</h1><div class="atabs"><button class="atab' + (S.adminTab === 'bookings' ? ' on' : '') + '" data-act="atab" data-t="bookings">Bookings</button><button class="atab' + (S.adminTab === 'packages' ? ' on' : '') + '" data-act="atab" data-t="packages">Packages</button><button class="atab' + (S.adminTab === 'diag' ? ' on' : '') + '" data-act="atab" data-t="diag">Diagnostics</button><button class="atab' + (S.adminTab === 'locations' ? ' on' : '') + '" data-act="atab" data-t="locations">Locations</button></div><div id="abody"></div>';
+  var h = !S.admin ? '<h1>Bookings</h1><p class="sub" style="margin-top:-6px">View only</p><div id="abody"></div>' : '<h1>Admin</h1><div class="atabs"><button class="atab' + (S.adminTab === 'bookings' ? ' on' : '') + '" data-act="atab" data-t="bookings">Bookings</button><button class="atab' + (S.adminTab === 'packages' ? ' on' : '') + '" data-act="atab" data-t="packages">Packages</button><button class="atab' + (S.adminTab === 'diag' ? ' on' : '') + '" data-act="atab" data-t="diag">Diagnostics</button><button class="atab' + (S.adminTab === 'locations' ? ' on' : '') + '" data-act="atab" data-t="locations">Locations</button><button class="atab' + (S.adminTab === 'blocks' ? ' on' : '') + '" data-act="atab" data-t="blocks">Blocked</button></div><div id="abody"></div>';
   $('app').innerHTML = h;
   if (S.adminTab === 'packages') return adminPackages();
   if (S.adminTab === 'diag') return adminDiag();
   if (S.adminTab === 'locations') return adminLocations();
+  if (S.adminTab === 'blocks') return adminBlocks();
   $('abody').innerHTML = '<div class="stats"><div class="stat"><b id="c1">-</b><span>Today</span></div><div class="stat"><b id="c2">-</b><span>Tomorrow</span></div><div class="stat"><b id="c3">-</b><span>Upcoming</span></div></div>' +
     '<div class="chips">' + [['today', 'Today'], ['tomorrow', 'Tomorrow'], ['upcoming', 'Upcoming'], ['recent', 'Recent']].map(function (t) { return '<button class="chip' + (S.adminRange === t[0] ? ' on' : '') + '" data-act="arange" data-r="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div><div id="alist"><p class="hint">Loading...</p></div>';
   api('adminList', { range: S.adminRange }).then(function (r) {
@@ -844,6 +963,40 @@ function viewAdmin() {
 }
 function adminErr(e) { if (e.code === 'auth') { logout(); return go('login'); } var el = $('abody'); if (el) el.insertAdjacentHTML('afterbegin', '<p class="err" role="alert">' + esc(e.message) + '</p>'); }
 
+/* ---------- admin: blocked dates and times ---------- */
+function adminBlocks() {
+  if (S.blkEdit) return blockForm();
+  $('abody').innerHTML = '<p class="hint">Loading...</p>';
+  api('adminBlocks').then(function (r) { S.adminBlocks = r.blocks; drawBlocks(); }).catch(adminErr);
+}
+function blockWhen(b) {
+  var d = b.from === b.to ? longDate(b.from) : longDate(b.from) + ' to ' + longDate(b.to);
+  return d + (b.fromTime && b.toTime ? ', ' + fmt12(b.fromTime) + ' to ' + fmt12(b.toTime) : ', whole day');
+}
+function drawBlocks() {
+  if (!$('abody')) return;
+  var h = '<p class="hint" style="margin-top:0">Blocked dates are hidden from patients. Blocked times are removed from the slot list.</p><button class="btn sm" data-act="newblk" style="margin-bottom:14px">+ Block dates or times</button>';
+  if (!S.adminBlocks.length) h += '<p class="hint">Nothing is blocked right now.</p>';
+  S.adminBlocks.forEach(function (b) {
+    var l = byId(S.locations, b.loc);
+    h += '<div class="bk"><div class="top"><div><div class="t">' + esc(blockWhen(b)) + '</div><div class="m">' + (b.loc === 'ALL' ? 'All locations' : esc(l ? l.name : b.loc)) + ' | ' + (b.visit === 'all' ? 'Centre and home' : b.visit === 'home' ? 'Home collection only' : 'Centre visits only') + '</div>' + (b.reason ? '<div class="m">' + esc(b.reason) + '</div>' : '') + '</div></div>' +
+      '<div class="act"><button class="hbtn" data-act="delblk" data-id="' + esc(b.id) + '">' + (S.delArm === b.id ? 'Tap again to remove' : 'Remove') + '</button></div></div>';
+  });
+  $('abody').innerHTML = h;
+}
+function blockForm() {
+  var E = S.blkEdit, today = istNow().date;
+  $('abody').innerHTML = '<section class="card"><div class="sec"><h2>Block dates or times</h2></div>' +
+    '<label class="f" for="bl">Location</label><select id="bl" data-in="blk.locationId"><option value="ALL"' + (E.locationId === 'ALL' ? ' selected' : '') + '>All locations</option>' + S.locations.map(function (l) { return '<option value="' + esc(l.id) + '"' + (l.id === E.locationId ? ' selected' : '') + '>' + esc(l.name) + '</option>'; }).join('') + '</select>' +
+    '<div style="margin-top:12px"><label class="f" for="bv">Applies to</label><select id="bv" data-in="blk.visit"><option value="all"' + (E.visit === 'all' ? ' selected' : '') + '>Centre visits and home collection</option><option value="clinic"' + (E.visit === 'clinic' ? ' selected' : '') + '>Centre visits only</option><option value="home"' + (E.visit === 'home' ? ' selected' : '') + '>Home collection only</option></select></div>' +
+    '<div class="row2" style="margin-top:12px"><div><label class="f" for="bf">From date</label><input id="bf" type="date" min="' + today + '" data-in="blk.from" value="' + esc(E.from) + '"></div><div><label class="f" for="bt">To date (optional)</label><input id="bt" type="date" min="' + today + '" data-in="blk.to" value="' + esc(E.to) + '"></div></div>' +
+    '<label class="chk"><input type="checkbox" data-in="blk.whole"' + (E.whole ? ' checked' : '') + '> Block the whole day</label>' +
+    (E.whole ? '' : '<div class="row2"><div><label class="f" for="bs">From time</label><input id="bs" type="time" data-in="blk.fromTime" value="' + esc(E.fromTime) + '"></div><div><label class="f" for="be">Until (not bookable)</label><input id="be" type="time" data-in="blk.toTime" value="' + esc(E.toTime) + '"></div></div>') +
+    '<div style="margin-top:12px"><label class="f" for="br">Reason (only you can see this)</label><input id="br" type="text" maxlength="60" placeholder="e.g. Diwali holiday, technician on leave" data-in="blk.reason" value="' + esc(E.reason) + '"></div>' +
+    '<p class="err" role="alert">' + esc(E.err || '') + '</p><button class="btn block" data-act="saveblk"' + (E.busy ? ' disabled' : '') + '>' + (E.busy ? 'Saving...' : 'Save') + '</button>' +
+    '<div style="text-align:center;margin-top:8px"><button class="link" data-act="cancelblk">Cancel</button></div></section>';
+}
+
 function adminLocations() {
   if (S.editLc) return locationForm();
   $('abody').innerHTML = '<p class="hint">Loading...</p>';
@@ -855,7 +1008,7 @@ function drawLocations() {
   S.adminLc.forEach(function (l) {
     h += '<div class="bk"><div class="top"><div><div class="t">' + esc(l.name) + '</div><div class="m">' + esc(l.address) + '</div></div></div>' +
       '<div class="m" style="margin-top:6px">' + esc(l.phone) + ' | ' + fmt12(l.opens) + ' to ' + fmt12(l.closes) + '</div>' +
-      '<div class="m">' + (l.clinic ? 'Centre visit' : '') + (l.clinic && l.home ? ' + ' : '') + (l.home ? 'Home collection' : '') + ' | ' + l.capacity + ' per slot</div>' +
+      '<div class="m">' + (l.clinic ? 'Centre visit' : '') + (l.clinic && l.home ? ' + ' : '') + (l.home ? 'Home collection' + (l.homeOpens && l.homeCloses ? ' ' + fmt12(l.homeOpens) + ' to ' + fmt12(l.homeCloses) : '') : '') + ' | ' + l.capacity + ' per slot</div>' +
       '<div class="act"><span class="pill' + (l.active ? '' : ' off') + '">' + (l.active ? 'Visible' : 'Hidden') + '</span><button class="hbtn" data-act="editlc" data-id="' + esc(l.id) + '">Edit</button><button class="hbtn" data-act="togglelc" data-id="' + esc(l.id) + '">' + (l.active ? 'Hide' : 'Show') + '</button><button class="hbtn" data-act="dellc" data-id="' + esc(l.id) + '" style="color:var(--danger);border-color:var(--danger)">' + (S.delArm === l.id ? 'Tap again to delete' : 'Delete') + '</button></div></div>';
   });
   $('abody').innerHTML = h;
@@ -870,12 +1023,13 @@ function locationForm() {
     '<div style="margin-top:12px"><label class="f" for="lcap">Bookings allowed per time slot</label><input id="lcap" type="number" inputmode="numeric" min="1" max="20" data-in="l.capacity" value="' + esc(E.capacity) + '"></div>' +
     '<label class="chk"><input type="checkbox" data-in="l.clinic"' + (E.clinic ? ' checked' : '') + '> Centre visit available</label>' +
     '<label class="chk"><input type="checkbox" data-in="l.home"' + (E.home ? ' checked' : '') + '> Home collection available</label>' +
+    (E.home ? '<div class="row2" style="margin-top:12px"><div><label class="f" for="lho">Home collection from</label><input id="lho" type="time" data-in="l.homeOpens" value="' + esc(E.homeOpens) + '"></div><div><label class="f" for="lhc">Home collection until</label><input id="lhc" type="time" data-in="l.homeCloses" value="' + esc(E.homeCloses) + '"></div></div>' : '') +
     '<label class="chk"><input type="checkbox" data-in="l.active"' + (E.active ? ' checked' : '') + '> Visible to patients</label>' +
     '<p class="err" role="alert">' + esc(E.err || '') + '</p><button class="btn block" data-act="savelc"' + (E.busy ? ' disabled' : '') + '>' + (E.busy ? 'Saving...' : 'Save location') + '</button>' +
     '<div style="text-align:center;margin-top:8px"><button class="link" data-act="cancellc">Cancel</button></div></section>';
 }
 function saveLocation(E) {
-  return api('adminSaveLocation', { id: E.id, name: E.name.trim(), address: E.address.trim(), phone: E.phone.trim(), opens: E.opens, closes: E.closes, capacity: E.capacity, clinic: !!E.clinic, home: !!E.home, active: !!E.active })
+  return api('adminSaveLocation', { id: E.id, name: E.name.trim(), address: E.address.trim(), phone: E.phone.trim(), opens: E.opens, closes: E.closes, capacity: E.capacity, clinic: !!E.clinic, home: !!E.home, homeOpens: E.homeOpens, homeCloses: E.homeCloses, active: !!E.active })
     .then(function (r) { S.adminLc = r.locations; S.editLc = null; rerender(true); reloadConfig(); })
     .catch(function (er) { if (S.editLc) { S.editLc.busy = false; S.editLc.err = er.message; rerender(true); } else adminErr(er); });
 }
@@ -908,7 +1062,7 @@ function drawAdminTests() {
   if (!list.length) { el.innerHTML = '<p class="hint">No tests here.</p>'; return; }
   el.innerHTML = '<p class="hint" style="margin:0 0 8px">' + list.length + ' tests</p>' + list.map(function (x) {
     return '<div class="bk"><div class="top"><div><div class="t">' + esc(x.name) + '</div><div class="m">' + (x.type ? esc(x.type) + ' | ' : '') + money(x.price) + '</div></div></div>' +
-      '<div class="act"><span class="pill' + (x.active ? '' : ' off') + '">' + (x.active ? 'Visible' : 'Hidden') + '</span><button class="hbtn" data-act="edittest" data-id="' + esc(x.id) + '">Edit</button><button class="hbtn" data-act="togglet" data-id="' + esc(x.id) + '">' + (x.active ? 'Hide' : 'Show') + '</button><button class="hbtn" data-act="deltest" data-id="' + esc(x.id) + '">' + (S.delArm === x.id ? 'Tap again to delete' : 'Delete') + '</button></div></div>';
+      '<div class="act"><span class="pill' + (x.active ? '' : ' off') + '">' + (x.active ? 'Visible' : 'Hidden') + '</span><span class="pill' + (x.addon !== false ? '' : ' off') + '">' + (x.addon !== false ? 'Add-on' : 'No add-on') + '</span><button class="hbtn" data-act="edittest" data-id="' + esc(x.id) + '">Edit</button><button class="hbtn" data-act="togglet" data-id="' + esc(x.id) + '">' + (x.active ? 'Hide' : 'Show') + '</button><button class="hbtn" data-act="toggleaddon" data-id="' + esc(x.id) + '">' + (x.addon !== false ? 'Remove add-on' : 'Make add-on') + '</button><button class="hbtn" data-act="deltest" data-id="' + esc(x.id) + '">' + (S.delArm === x.id ? 'Tap again to delete' : 'Delete') + '</button></div></div>';
   }).join('');
 }
 function diagCatForm() {
@@ -929,6 +1083,7 @@ function testForm() {
     '<div><label class="f" for="tp">Price</label><input id="tp" type="number" inputmode="numeric" data-in="t.price" value="' + esc(E.price) + '"></div></div>' +
     '<div style="margin-top:12px"><label class="f" for="tt">Type (optional, for the small filter under the search)</label><input id="tt" type="text" maxlength="40" list="ttypes" placeholder="e.g. Doppler" data-in="t.type" value="' + esc(E.type) + '"><datalist id="ttypes">' + types.map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist></div>' +
     '<label class="chk"><input type="checkbox" data-in="t.active"' + (E.active ? ' checked' : '') + '> Visible to patients</label>' +
+    '<label class="chk"><input type="checkbox" data-in="t.addon"' + (E.addon ? ' checked' : '') + '> Offer as an add-on to health packages</label>' +
     '<p class="err" role="alert">' + esc(E.err || '') + '</p><button class="btn block" data-act="savetest"' + (E.busy ? ' disabled' : '') + '>' + (E.busy ? 'Saving...' : 'Save test') + '</button>' +
     '<div style="text-align:center;margin-top:8px"><button class="link" data-act="canceltest">Cancel</button></div></section>';
 }
@@ -1010,8 +1165,16 @@ function logout() { S.pkgId = ''; S.token = ''; S.role = ''; S.admin = false; S.
 function saveSession() { store('ad_session', JSON.stringify({ token: S.token, role: S.role, admin: S.admin, staff: S.staff, phone: S.phone })); }
 function refreshSlots() {
   var loc = curLoc();
+  if (loc) {
+    var av = availableDates(loc, S.sel.visit);
+    if (!S.sel.date || av.indexOf(S.sel.date) < 0) { S.sel.date = av[0] || ''; S.sel.time = ''; if (S.sel.date) S.calMonth = S.sel.date.slice(0, 7); }
+  }
   if (!loc || !S.sel.date) { S.full = []; return Promise.resolve(); }
-  return api('slots', { date: S.sel.date, locationId: loc.id, visit: S.sel.visit }).then(function (r) { S.full = r.full || []; if (S.full.indexOf(S.sel.time) >= 0) S.sel.time = ''; }).catch(function () { S.full = []; });
+  return api('slots', { date: S.sel.date, locationId: loc.id, visit: S.sel.visit }).then(function (r) {
+    S.full = r.full || [];
+    if (r.closed) { S.sel.date = ''; S.sel.time = ''; S.err = 'That date is no longer available. Please choose another.'; reloadConfig(); }
+    if (S.full.indexOf(S.sel.time) >= 0) S.sel.time = '';
+  }).catch(function () { S.full = []; });
 }
 function refresh() { refreshSlots().then(function () { rerender(true); }); rerender(true); }
 function afterLogin() {
@@ -1026,12 +1189,12 @@ function startPatientStep() {
 function confirmBooking() {
   var s = S.sel;
   S.busy = true; S.err = ''; rerender(true);
-  api('book', { packageId: S.pkgId, testIds: S.pkgId === '__basket' ? S.basket : undefined, patientId: S.patientId, locationId: s.loc, visit: s.visit, date: s.date, time: s.time, address: s.address }).then(function (r) {
-    S.busy = false; S.last = r.booking; s.time = ''; if (S.pkgId === '__basket') { S.basket = []; saveBasket(); S.pkgId = ''; } go('done');
+  api('book', { packageId: S.pkgId, testIds: S.pkgId === '__basket' ? S.basket : (S.addons.length ? S.addons : undefined), patientId: S.patientId, locationId: s.loc, visit: s.visit, date: s.date, time: s.time, address: s.address }).then(function (r) {
+    S.busy = false; S.last = r.booking; s.time = ''; if (S.pkgId === '__basket') { S.basket = []; saveBasket(); S.pkgId = ''; } S.addons = []; go('done');
   }).catch(function (e) {
     S.busy = false;
     if (e.code === 'auth') { logout(); S.login = { step: 'phone', role: 'patient', phone: '', busy: false, err: 'Please log in again to finish your booking.' }; return go('login'); }
-    S.err = e.message; if (/^slot_|date_closed/.test(e.code || '')) s.time = '';
+    S.err = e.message; if (/^slot_|date_closed/.test(e.code || '')) { s.time = ''; reloadConfig(); }
     refresh();
   });
 }
@@ -1089,15 +1252,16 @@ document.addEventListener('click', function (e) {
     if (S.delArm !== id) { S.delArm = id; return drawDiag(); }
     S.delArm = ''; return saveDiag('adminDeleteDiagCat', { id: id }, null);
   }
-  if (a === 'newtest') { S.dEdit = { id: '', name: '', category: S.adminDcat, type: '', price: '', active: true, err: '', busy: false }; return rerender(); }
-  if (a === 'edittest') { var tq = byId(S.adminDiag.tests, id); S.dEdit = { id: tq.id, name: tq.name, category: tq.category, type: tq.type || '', price: tq.price, active: tq.active, err: '', busy: false }; return rerender(); }
+  if (a === 'newtest') { S.dEdit = { id: '', name: '', category: S.adminDcat, type: '', price: '', active: true, addon: true, err: '', busy: false }; return rerender(); }
+  if (a === 'edittest') { var tq = byId(S.adminDiag.tests, id); S.dEdit = { id: tq.id, name: tq.name, category: tq.category, type: tq.type || '', price: tq.price, active: tq.active, addon: tq.addon !== false, err: '', busy: false }; return rerender(); }
   if (a === 'canceltest') { S.dEdit = null; return rerender(); }
   if (a === 'savetest') {
     var TE = S.dEdit; if (TE.name.trim().length < 3) { TE.err = 'Please enter the test name.'; return rerender(true); }
     if (!(+TE.price > 0)) { TE.err = 'Please enter the price.'; return rerender(true); }
     TE.busy = true; TE.err = ''; rerender(true);
-    return saveDiag('adminSaveTest', { id: TE.id, name: TE.name.trim(), category: TE.category, type: TE.type.trim(), price: TE.price, active: !!TE.active }, 'dEdit');
+    return saveDiag('adminSaveTest', { id: TE.id, name: TE.name.trim(), category: TE.category, type: TE.type.trim(), price: TE.price, active: !!TE.active, addon: !!TE.addon }, 'dEdit');
   }
+  if (a === 'toggleaddon') { var ta = byId(S.adminDiag.tests, id); return saveDiag('adminSaveTest', { id: ta.id, name: ta.name, category: ta.category, type: ta.type, price: ta.price, active: ta.active, addon: ta.addon === false }, null); }
   if (a === 'togglet') { var tt = byId(S.adminDiag.tests, id); return saveDiag('adminSaveTest', { id: tt.id, name: tt.name, category: tt.category, type: tt.type, price: tt.price, active: !tt.active }, null); }
   if (a === 'deltest') {
     if (S.delArm !== id) { S.delArm = id; return drawAdminTests(); }
@@ -1112,10 +1276,22 @@ document.addEventListener('click', function (e) {
       S.adminDiag = { cats: r.cats, tests: r.tests }; BE.busy = false; BE.lines = ''; BE.msg = r.added + ' tests added' + (r.skipped ? ', ' + r.skipped + ' lines skipped (need Name | Price)' : '') + '.'; rerender(true); reloadConfig();
     }).catch(function (er) { BE.busy = false; BE.err = er.message; rerender(true); });
   }
-  if (a === 'booknow') {
-    S.pkgId = id; S.err = ''; S.sel.time = '';
+  if (a === 'booknow') { S.pkgId = id; S.addons = []; S.err = ''; S.sel.time = ''; S.dq = ''; S.dtype = ''; return go('addons'); }
+  if (a === 'taddon') { var ai = S.addons.indexOf(id); if (ai >= 0) S.addons.splice(ai, 1); else S.addons.push(id); return rerender(true); }
+  if (a === 'rmaddon') { var ar = S.addons.indexOf(id); if (ar >= 0) S.addons.splice(ar, 1); return rerender(true); }
+  if (a === 'tocart') return go('cart');
+  if (a === 'moreaddons') { S.dq = ''; S.dtype = ''; return go('addons'); }
+  if (a === 'cart') return go('cart');
+  if (a === 'cancelcart') { S.pkgId = ''; S.addons = []; S.err = ''; return go('health'); }
+  if (a === 'confirmcart') {
+    S.err = ''; S.sel.time = '';
     if (!S.token) { S.login = { step: 'phone', role: 'patient', phone: '', busy: false, err: '' }; return go('login'); }
     return startPatientStep();
+  }
+  if (a === 'calprev' || a === 'calnext') {
+    var cy = +S.calMonth.slice(0, 4), cm = +S.calMonth.slice(5, 7) + (a === 'calnext' ? 1 : -1);
+    if (cm < 1) { cm = 12; cy--; } if (cm > 12) { cm = 1; cy++; }
+    S.calMonth = cy + '-' + p2(cm); return rerender(true);
   }
   if (a === 'selpt') { if (e.target.closest('button')) return; S.patientId = id; S.err = ''; return rerender(true); }
   if (a === 'addpt') { S.pf = { mode: 'form', id: '', name: '', age: '', gender: '', relation: S.patients.length ? 'Spouse' : 'Myself', err: '', busy: false }; return rerender(); }
@@ -1137,8 +1313,8 @@ document.addEventListener('click', function (e) {
     }).catch(function (er) { F.busy = false; F.err = er.message; rerender(true); });
   }
   if (a === 'topatient') { S.sel.time = ''; S.err = ''; return go('visit'); }
-  if (a === 'visit') { sel.visit = el.getAttribute('data-v'); sel.time = ''; S.err = ''; return refresh(); }
-  if (a === 'date') { sel.date = el.getAttribute('data-d'); sel.time = ''; S.err = ''; return refresh(); }
+  if (a === 'visit') { sel.visit = el.getAttribute('data-v'); sel.time = ''; sel.date = ''; S.err = ''; return refresh(); }
+  if (a === 'date') { sel.date = el.getAttribute('data-d'); S.calMonth = sel.date.slice(0, 7); sel.time = ''; S.err = ''; return refresh(); }
   if (a === 'time') { sel.time = el.getAttribute('data-t'); S.err = ''; return rerender(true); }
   if (a === 'confirm') return confirmBooking();
   if (a === 'gotoadmin') { S.adminTab = S.admin ? 'packages' : 'bookings'; S.edit = null; S.editLc = null; return go('admin'); }
@@ -1162,10 +1338,27 @@ document.addEventListener('click', function (e) {
       L2.busy = false; S.token = r.token; S.role = r.role; S.admin = !!r.admin; S.staff = !!r.staff; S.phone = r.phone; S.patients = r.patients || []; S.patientId = ''; saveSession(); afterLogin();
     }).catch(function (er) { L2.busy = false; L2.err = er.message; rerender(); });
   }
-  if (a === 'atab') { S.adminTab = el.getAttribute('data-t'); S.edit = null; S.editLc = null; S.dCatEdit = null; S.dEdit = null; S.dBulk = null; S.pkCatEdit = null; S.delArm = ''; return rerender(); }
+  if (a === 'atab') { S.adminTab = el.getAttribute('data-t'); S.edit = null; S.editLc = null; S.dCatEdit = null; S.dEdit = null; S.dBulk = null; S.pkCatEdit = null; S.blkEdit = null; S.delArm = ''; return rerender(); }
   if (a === 'arange') { S.adminRange = el.getAttribute('data-r'); return rerender(); }
-  if (a === 'newlc') { S.editLc = { id: '', name: '', address: '', phone: '', opens: '06:00', closes: '17:00', capacity: '3', clinic: true, home: false, active: true, err: '', busy: false }; return rerender(); }
-  if (a === 'editlc') { var lq = byId(S.adminLc, id); S.editLc = { id: lq.id, name: lq.name, address: lq.address, phone: lq.phone, opens: lq.opens, closes: lq.closes, capacity: String(lq.capacity), clinic: lq.clinic, home: lq.home, active: lq.active, err: '', busy: false }; return rerender(); }
+  if (a === 'newblk') { S.blkEdit = { locationId: 'ALL', visit: 'all', from: '', to: '', whole: true, fromTime: '09:00', toTime: '13:00', reason: '', err: '', busy: false }; return rerender(); }
+  if (a === 'cancelblk') { S.blkEdit = null; return rerender(); }
+  if (a === 'delblk') {
+    if (S.delArm !== id) { S.delArm = id; return drawBlocks(); }
+    S.delArm = '';
+    return api('adminDeleteBlock', { id: id }).then(function (r) { S.adminBlocks = r.blocks; drawBlocks(); reloadConfig(); }).catch(adminErr);
+  }
+  if (a === 'saveblk') {
+    var BK = S.blkEdit;
+    if (!BK.from) { BK.err = 'Please choose the date.'; return rerender(true); }
+    if (BK.to && BK.to < BK.from) { BK.err = 'The end date must be the same as or after the start date.'; return rerender(true); }
+    if (!BK.whole && (!BK.fromTime || !BK.toTime || BK.fromTime >= BK.toTime)) { BK.err = 'Enter the start and end time (start must be earlier), or block the whole day.'; return rerender(true); }
+    BK.busy = true; BK.err = ''; rerender(true);
+    return api('adminSaveBlock', { locationId: BK.locationId, visit: BK.visit, from: BK.from, to: BK.to || BK.from, whole: !!BK.whole, fromTime: BK.fromTime, toTime: BK.toTime, reason: BK.reason.trim() }).then(function (r) {
+      S.adminBlocks = r.blocks; S.blkEdit = null; rerender(true); reloadConfig();
+    }).catch(function (er) { if (S.blkEdit) { S.blkEdit.busy = false; S.blkEdit.err = er.message; rerender(true); } else adminErr(er); });
+  }
+  if (a === 'newlc') { S.editLc = { id: '', name: '', address: '', phone: '', opens: '06:00', closes: '17:00', capacity: '3', clinic: true, home: false, homeOpens: '06:00', homeCloses: '10:00', active: true, err: '', busy: false }; return rerender(); }
+  if (a === 'editlc') { var lq = byId(S.adminLc, id); S.editLc = { id: lq.id, name: lq.name, address: lq.address, phone: lq.phone, opens: lq.opens, closes: lq.closes, capacity: String(lq.capacity), clinic: lq.clinic, home: lq.home, homeOpens: lq.homeOpens || '06:00', homeCloses: lq.homeCloses || '10:00', active: lq.active, err: '', busy: false }; return rerender(); }
   if (a === 'cancellc') { S.editLc = null; return rerender(); }
   if (a === 'togglelc') { var lt = byId(S.adminLc, id); return saveLocation({ id: lt.id, name: lt.name, address: lt.address, phone: lt.phone, opens: lt.opens, closes: lt.closes, capacity: lt.capacity, clinic: lt.clinic, home: lt.home, active: !lt.active }); }
   if (a === 'dellc') {
@@ -1211,7 +1404,7 @@ function reloadConfig() { api('config').then(applyConfig).catch(function () {});
 
 document.addEventListener('change', function (e) {
   var el = e.target, a = el.getAttribute('data-act'), k = el.getAttribute('data-in');
-  if (a === 'loc') { S.sel.loc = el.value; S.sel.time = ''; S.sel.visit = 'clinic'; return refresh(); }
+  if (a === 'loc') { S.sel.loc = el.value; S.sel.time = ''; S.sel.visit = 'clinic'; S.sel.date = ''; return refresh(); }
   if (a === 'astatus') return api('adminStatus', { id: el.getAttribute('data-id'), status: el.value }).catch(adminErr);
   if (k === 'pgender') S.pf.gender = el.value;
   if (k === 'prel') S.pf.relation = el.value;
@@ -1222,8 +1415,13 @@ document.addEventListener('change', function (e) {
   if (k === 'dc.active') S.dCatEdit.active = el.checked;
   if (k === 't.category') { S.dEdit.category = el.value; return testForm(); }
   if (k === 't.active') S.dEdit.active = el.checked;
+  if (k === 't.addon') S.dEdit.addon = el.checked;
   if (k === 'b.category') S.dBulk.category = el.value;
   if (/^l\.(clinic|home|active)$/.test(k)) S.editLc[k.slice(2)] = el.checked;
+  if (k === 'l.home') return locationForm();
+  if (k === 'blk.locationId' || k === 'blk.visit') S.blkEdit[k.slice(4)] = el.value;
+  if (k === 'blk.whole') { S.blkEdit.whole = el.checked; return blockForm(); }
+  if (k === 'blk.from' || k === 'blk.to') S.blkEdit[k.slice(4)] = el.value;
   if (k === 'e.home') S.edit.home = el.checked;
   if (k === 'e.premium') S.edit.premium = el.checked;
   if (k === 'e.top') S.edit.top = el.checked;
@@ -1240,9 +1438,10 @@ document.addEventListener('input', function (e) {
   if (k === 'dc.name' || k === 'dc.order') S.dCatEdit[k.slice(3)] = v;
   if (/^t\.(name|price|type)$/.test(k)) S.dEdit[k.slice(2)] = v;
   if (k === 'b.lines') S.dBulk.lines = v;
+  if (/^blk\.(fromTime|toTime|reason)$/.test(k)) S.blkEdit[k.slice(4)] = v;
   if (k === 'pname') S.pf.name = v;
   if (k === 'page') S.pf.age = v;
-  if (/^l\.(name|address|phone|opens|closes|capacity)$/.test(k)) S.editLc[k.slice(2)] = v;
+  if (/^l\.(name|address|phone|opens|closes|capacity|homeOpens|homeCloses)$/.test(k)) S.editLc[k.slice(2)] = v;
   if (/^e\.(name|subtitle|oldPrice|price|member|tests|fasting|order)$/.test(k)) S.edit[k.slice(2)] = v;
 });
 document.addEventListener('keydown', function (e) {
