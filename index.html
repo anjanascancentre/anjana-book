@@ -310,6 +310,13 @@ button.cd.on{background:var(--pink);color:#fff}
 .seldate{margin:12px 0 10px;font-weight:700;font-size:14px;color:var(--navy);padding-top:10px;border-top:1px solid var(--line)}
 .bar-in .btn.line{background:#fff}
 .bar-in .gap{display:flex;gap:10px;flex:1}.bar-in .gap .btn{flex:1}
+.offer{background:linear-gradient(135deg,#fdeaf5,#e6f6fd);border:1px solid #f4c3df;border-left:4px solid var(--pink);border-radius:12px;padding:12px 14px;margin:0 0 14px}
+.offer b{display:block;color:var(--pink);font-size:16px;margin-bottom:2px}
+.offer span{font-size:13px;color:var(--muted)}
+.tp.disc{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2}
+.tp .was{font-size:12px;font-weight:500;color:#9aa0b5}
+.tp.disc b{font-size:15px;color:var(--navy)}
+.save{margin:8px 2px 0;font-size:13px;font-weight:700;color:#0a8a5a}
 </style>
 </head>
 <body>
@@ -327,7 +334,7 @@ var CLINIC_NAME = 'Anjana Scans & Diagnostics';
 var CLINIC_PLACE = 'Madanapalle';
 /* ============================================== */
 
-var SETTINGS = { slotStart: '06:00', slotEnd: '17:00', step: 30, cutoff: '10:30', lead: 60, days: 30, gap: 60 };
+var SETTINGS = { slotStart: '06:00', slotEnd: '17:00', step: 30, cutoff: '10:30', lead: 60, days: 30, gap: 60, addonDiscount: 25 };
 var DEMO = !ENDPOINT;
 var LOGO_BAD = false;
 var DEMO_PKCATS = [{ id: 'PC1', name: 'Health Care', order: 1, active: true }, { id: 'PC2', name: 'Health Care Plus', order: 2, active: true }, { id: 'PC3', name: 'Screening Panels', order: 3, active: true }];
@@ -390,7 +397,10 @@ function shortTest(t) { var s = t.replace(/\s*\([^)]*\)\s*$/, ''); return s.leng
 function byId(list, id) { return list.filter(function (x) { return x.id === id; })[0] || null; }
 function curPkg() { return S.pkgId === '__basket' ? basketPkg() : cartPkg(); }
 function addonItems() { return S.addons.map(function (id) { return byId(S.tests, id); }).filter(Boolean); }
-function addonTotal() { return addonItems().reduce(function (s, x) { return s + x.price; }, 0); }
+function addOnPrice(x) { return x.addonPrice > 0 && x.addonPrice < x.price ? x.addonPrice : Math.round(x.price * (100 - SETTINGS.addonDiscount) / 100); }
+function addonTotal() { return addonItems().reduce(function (s, x) { return s + addOnPrice(x); }, 0); }
+function addonSaving() { return addonItems().reduce(function (s, x) { return s + x.price - addOnPrice(x); }, 0); }
+function priceTag(x) { return '<s class="was">' + money(x.price) + '</s><b>' + money(addOnPrice(x)) + '</b>'; }
 function cartPkg() {
   var p = byId(S.packages, S.pkgId); if (!p) return null;
   var it = addonItems(); if (!it.length) return p;
@@ -554,7 +564,7 @@ function demoApi(action, b) {
       DEMO_DIAG.cats = DEMO_DIAG.cats.filter(function (x) { return x.id !== b.id; }); return done({ ok: true, cats: DEMO_DIAG.cats.slice(), tests: DEMO_DIAG.tests.slice() });
     }
     if (action === 'adminSaveTest') {
-      var tr = { id: b.id || ('T' + (DEMO_DIAG.tests.length + 1) + Date.now() % 1000), name: b.name, category: b.category, type: b.type || '', price: +b.price, order: +b.order || DEMO_DIAG.tests.length + 1, active: !!b.active, addon: b.addon === undefined ? true : !!b.addon };
+      var tr = { id: b.id || ('T' + (DEMO_DIAG.tests.length + 1) + Date.now() % 1000), name: b.name, category: b.category, type: b.type || '', price: +b.price, order: +b.order || DEMO_DIAG.tests.length + 1, active: !!b.active, addon: b.addon === undefined ? true : !!b.addon, addonRaw: +b.addonPrice || 0, addonPrice: +b.addonPrice || 0 };
       var ti = DEMO_DIAG.tests.map(function (x) { return x.id; }).indexOf(tr.id); if (ti >= 0) DEMO_DIAG.tests[ti] = tr; else DEMO_DIAG.tests.push(tr);
       return done({ ok: true, cats: DEMO_DIAG.cats.slice(), tests: DEMO_DIAG.tests.slice() });
     }
@@ -719,7 +729,7 @@ function drawDlist() {
   if (!list.length) { el.innerHTML = '<p class="hint" style="text-align:center;margin:24px 0">No ' + esc(c ? c.name : '') + ' tests match "' + esc(S.dq) + '". Try another word, or message us on WhatsApp.</p>'; return; }
   el.innerHTML = list.map(function (x) {
     var ad = curRoute() === 'addons', on = (ad ? S.addons : S.basket).indexOf(x.id) >= 0;
-    return '<div class="trow' + (on ? ' on' : '') + '"><div class="tn"><b>' + esc(x.name) + '</b>' + (x.type ? '<small>' + esc(x.type) + '</small>' : '') + '</div><div class="tp">' + money(x.price) + '</div><button class="tadd' + (on ? ' on' : '') + '" data-act="' + (ad ? 'taddon' : 'tbasket') + '" data-id="' + esc(x.id) + '">' + (on ? 'Added' : 'Add') + '</button></div>';
+    return '<div class="trow' + (on ? ' on' : '') + '"><div class="tn"><b>' + esc(x.name) + '</b>' + (x.type ? '<small>' + esc(x.type) + '</small>' : '') + '</div><div class="tp' + (ad ? ' disc' : '') + '">' + (ad ? priceTag(x) : money(x.price)) + '</div><button class="tadd' + (on ? ' on' : '') + '" data-act="' + (ad ? 'taddon' : 'tbasket') + '" data-id="' + esc(x.id) + '">' + (on ? 'Added' : 'Add') + '</button></div>';
   }).join('');
 }
 function basketBar(label, act, btn) {
@@ -751,7 +761,7 @@ function viewAddons() {
   var p = byId(S.packages, S.pkgId), cats = addonCats();
   if (!S.dcat || !cats.some(function (k) { return k.id === S.dcat; })) { S.dcat = cats.length ? cats[0].id : ''; S.dtype = ''; S.dq = ''; }
   var c = catById(S.dcat), n = S.addons.length;
-  var h = '<h1>Add-ons</h1><p class="sub">Add scans or blood tests to your package, or skip this step.</p>' +
+  var h = '<h1>Add-ons</h1><div class="offer"><b>Get ' + SETTINGS.addonDiscount + '% discount on Add-on Tests</b><span>Add scans or blood tests to your package at a special price, or skip this step.</span></div>' +
     '<div class="pk-sum"><div><b>' + esc(p.name) + '</b><small>' + p.tests.length + ' tests included</small></div><div style="text-align:right"><div class="pr">' + money(p.price) + '</div></div></div>';
   if (!cats.length) {
     $('app').innerHTML = h + '<p class="hint">No add-on tests are available right now.</p>';
@@ -776,11 +786,11 @@ function viewCart() {
     h += '<h2 style="font-size:16px;margin:14px 2px 8px">Add-ons</h2>';
     it.forEach(function (x) {
       var c = catById(x.category);
-      h += '<div class="trow on"><div class="tn"><b>' + esc(x.name) + '</b><small>' + esc((c ? c.name : '') + (x.type ? ' / ' + x.type : '')) + '</small></div><div class="tp">' + money(x.price) + '</div><button class="tadd on" data-act="rmaddon" data-id="' + esc(x.id) + '">Remove</button></div>';
+      h += '<div class="trow on"><div class="tn"><b>' + esc(x.name) + '</b><small>' + esc((c ? c.name : '') + (x.type ? ' / ' + x.type : '')) + '</small></div><div class="tp disc">' + priceTag(x) + '</div><button class="tadd on" data-act="rmaddon" data-id="' + esc(x.id) + '">Remove</button></div>';
     });
   }
   h += '<div class="tot"><span>Total' + (it.length ? ' (package + ' + it.length + ' add-on' + (it.length > 1 ? 's' : '') + ')' : '') + '</span><span>' + money(cp.price) + '</span></div>' +
-    '<button class="btn line block" data-act="moreaddons" style="margin-top:6px">+ Add more scans / blood tests</button>';
+    (it.length ? '<p class="save">You save ' + money(addonSaving()) + ' on add-ons</p>' : '') + '<button class="btn line block" data-act="moreaddons" style="margin-top:6px">+ Add more scans / blood tests</button>';
   if (S.err) h += '<p class="err" role="alert">' + esc(S.err) + '</p>';
   $('app').innerHTML = h;
   return '<div class="bar"><div class="bar-in"><div class="gap"><button class="btn line" data-act="cancelcart">Cancel</button><button class="btn" data-act="confirmcart">Confirm</button></div></div></div>';
@@ -1062,7 +1072,7 @@ function drawAdminTests() {
   var list = S.adminDiag.tests.filter(function (x) { return x.category === S.adminDcat && (!q || (x.name + ' ' + (x.type || '')).toLowerCase().indexOf(q) >= 0); });
   if (!list.length) { el.innerHTML = '<p class="hint">No tests here.</p>'; return; }
   el.innerHTML = '<p class="hint" style="margin:0 0 8px">' + list.length + ' tests</p>' + list.map(function (x) {
-    return '<div class="bk"><div class="top"><div><div class="t">' + esc(x.name) + '</div><div class="m">' + (x.type ? esc(x.type) + ' | ' : '') + money(x.price) + '</div></div></div>' +
+    return '<div class="bk"><div class="top"><div><div class="t">' + esc(x.name) + '</div><div class="m">' + (x.type ? esc(x.type) + ' | ' : '') + money(x.price) + (x.addon !== false ? ' | Add-on ' + money(addOnPrice(x)) : '') + '</div></div></div>' +
       '<div class="act"><span class="pill' + (x.active ? '' : ' off') + '">' + (x.active ? 'Visible' : 'Hidden') + '</span><span class="pill' + (x.addon !== false ? '' : ' off') + '">' + (x.addon !== false ? 'Add-on' : 'No add-on') + '</span><button class="hbtn" data-act="edittest" data-id="' + esc(x.id) + '">Edit</button><button class="hbtn" data-act="togglet" data-id="' + esc(x.id) + '">' + (x.active ? 'Hide' : 'Show') + '</button><button class="hbtn" data-act="toggleaddon" data-id="' + esc(x.id) + '">' + (x.addon !== false ? 'Remove add-on' : 'Make add-on') + '</button><button class="hbtn" data-act="deltest" data-id="' + esc(x.id) + '">' + (S.delArm === x.id ? 'Tap again to delete' : 'Delete') + '</button></div></div>';
   }).join('');
 }
@@ -1084,6 +1094,7 @@ function testForm() {
     '<div><label class="f" for="tp">Price</label><input id="tp" type="number" inputmode="numeric" data-in="t.price" value="' + esc(E.price) + '"></div></div>' +
     '<div style="margin-top:12px"><label class="f" for="tt">Type (optional, for the small filter under the search)</label><input id="tt" type="text" maxlength="40" list="ttypes" placeholder="e.g. Doppler" data-in="t.type" value="' + esc(E.type) + '"><datalist id="ttypes">' + types.map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist></div>' +
     '<label class="chk"><input type="checkbox" data-in="t.active"' + (E.active ? ' checked' : '') + '> Visible to patients</label>' +
+    '<div style="margin-top:12px"><label class="f" for="ta">Add-on price (optional)</label><input id="ta" type="number" inputmode="numeric" placeholder="Leave empty for ' + SETTINGS.addonDiscount + '% off" data-in="t.addonPrice" value="' + esc(E.addonPrice) + '"><p class="hint" style="margin:6px 0 0">Shown to patients as the discounted price, with the normal price struck off.</p></div>' +
     '<label class="chk"><input type="checkbox" data-in="t.addon"' + (E.addon ? ' checked' : '') + '> Offer as an add-on to health packages</label>' +
     '<p class="err" role="alert">' + esc(E.err || '') + '</p><button class="btn block" data-act="savetest"' + (E.busy ? ' disabled' : '') + '>' + (E.busy ? 'Saving...' : 'Save test') + '</button>' +
     '<div style="text-align:center;margin-top:8px"><button class="link" data-act="canceltest">Cancel</button></div></section>';
@@ -1253,14 +1264,14 @@ document.addEventListener('click', function (e) {
     if (S.delArm !== id) { S.delArm = id; return drawDiag(); }
     S.delArm = ''; return saveDiag('adminDeleteDiagCat', { id: id }, null);
   }
-  if (a === 'newtest') { S.dEdit = { id: '', name: '', category: S.adminDcat, type: '', price: '', active: true, addon: true, err: '', busy: false }; return rerender(); }
-  if (a === 'edittest') { var tq = byId(S.adminDiag.tests, id); S.dEdit = { id: tq.id, name: tq.name, category: tq.category, type: tq.type || '', price: tq.price, active: tq.active, addon: tq.addon !== false, err: '', busy: false }; return rerender(); }
+  if (a === 'newtest') { S.dEdit = { id: '', name: '', category: S.adminDcat, type: '', price: '', active: true, addon: true, addonPrice: '', err: '', busy: false }; return rerender(); }
+  if (a === 'edittest') { var tq = byId(S.adminDiag.tests, id); S.dEdit = { id: tq.id, name: tq.name, category: tq.category, type: tq.type || '', price: tq.price, active: tq.active, addon: tq.addon !== false, addonPrice: tq.addonRaw ? String(tq.addonRaw) : '', err: '', busy: false }; return rerender(); }
   if (a === 'canceltest') { S.dEdit = null; return rerender(); }
   if (a === 'savetest') {
     var TE = S.dEdit; if (TE.name.trim().length < 3) { TE.err = 'Please enter the test name.'; return rerender(true); }
     if (!(+TE.price > 0)) { TE.err = 'Please enter the price.'; return rerender(true); }
     TE.busy = true; TE.err = ''; rerender(true);
-    return saveDiag('adminSaveTest', { id: TE.id, name: TE.name.trim(), category: TE.category, type: TE.type.trim(), price: TE.price, active: !!TE.active, addon: !!TE.addon }, 'dEdit');
+    return saveDiag('adminSaveTest', { id: TE.id, name: TE.name.trim(), category: TE.category, type: TE.type.trim(), price: TE.price, active: !!TE.active, addon: !!TE.addon, addonPrice: TE.addonPrice }, 'dEdit');
   }
   if (a === 'toggleaddon' || a === 'togglet') {
     var ta = byId(S.adminDiag.tests, id), tp = a === 'togglet' ? { active: !ta.active } : { addon: ta.addon === false };
@@ -1461,7 +1472,7 @@ document.addEventListener('input', function (e) {
   if (k === 'pc.name' || k === 'pc.order') S.pkCatEdit[k.slice(3)] = v;
   if (k === 'aq') { S.aq = v; drawAdminTests(); }
   if (k === 'dc.name' || k === 'dc.order') S.dCatEdit[k.slice(3)] = v;
-  if (/^t\.(name|price|type)$/.test(k)) S.dEdit[k.slice(2)] = v;
+  if (/^t\.(name|price|type|addonPrice)$/.test(k)) S.dEdit[k.slice(2)] = v;
   if (k === 'b.lines') S.dBulk.lines = v;
   if (/^blk\.(fromTime|toTime|reason)$/.test(k)) S.blkEdit[k.slice(4)] = v;
   if (k === 'pname') S.pf.name = v;
